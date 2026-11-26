@@ -11,7 +11,7 @@ interface GoalModalProps {
 
 export function GoalModal({ goal, onClose }: GoalModalProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-100 flex items-end justify-center bg-black/50 sm:items-center sm:p-4">
       <div className="w-full max-w-lg rounded-t-2xl bg-background p-6 shadow-xl sm:rounded-2xl">
         <div className="mb-6 flex items-center justify-between">
           <div>
