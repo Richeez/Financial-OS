@@ -177,7 +177,7 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
           >
             <option value="">Select category</option>
 
-            {categories.map(([value, label]) => (
+            {categories?.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>

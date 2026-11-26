@@ -24,6 +24,13 @@ export class FinancialDatabase extends Dexie {
 
       settings: "++id",
     });
+
+    this.version(2).stores({
+      transactions: "++id, type, category, date, createdAt, goalId",
+      budgets: "++id, month",
+      goals: "++id, type, name, createdAt",
+      settings: "++id",
+    });
   }
 }
 

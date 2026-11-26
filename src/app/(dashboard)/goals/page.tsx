@@ -26,9 +26,7 @@ export default function GoalsPage() {
     totalTarget > 0 ? Math.min((totalCurrent / totalTarget) * 100, 100) : 0;
 
   function formatCurrency(amount: number) {
-    return formatAmount(amount, "NGN", {
-      abbreviationStartFrom: 1_000,
-    }).abbreviated;
+    return formatAmount(amount).abbreviated;
   }
 
   return (
@@ -48,7 +46,7 @@ export default function GoalsPage() {
           <button
             type="button"
             onClick={() => setIsCreating(true)}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+            className="inline-flex h-10 items-center cursor-pointer justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
           >
             <Plus className="h-4 w-4" />
             Add Goal

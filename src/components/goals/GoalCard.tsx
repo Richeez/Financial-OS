@@ -2,13 +2,15 @@
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
 
-import { contributeToGoal, deleteGoal } from "@/lib/db/goals";
+import { deleteGoal } from "@/lib/db/goals";
 import { FinancialGoal } from "@/lib/db/types/finance";
 import {
   calculateGoalRemaining,
   calculateProgress,
 } from "@/lib/finance/calculations";
 import { formatAmount } from "@/utils";
+import { useState } from "react";
+import { GoalContributionModal } from "../modals/GoalContributionModal";
 
 interface GoalCardProps {
   goal: FinancialGoal;
@@ -24,6 +26,7 @@ const typeLabels = {
 };
 
 export function GoalCard({ goal, onEdit }: GoalCardProps) {
+  const [contributionOpen, setContributionOpen] = useState(false);
   const progress = calculateProgress(goal.currentAmount, goal.targetAmount);
 
   const remaining = calculateGoalRemaining(
@@ -32,26 +35,24 @@ export function GoalCard({ goal, onEdit }: GoalCardProps) {
   );
 
   function formatCurrency(amount: number) {
-    return formatAmount(amount, "NGN", {
-      abbreviationStartFrom: 1_000,
-    }).abbreviated;
+    return formatAmount(amount).abbreviated;
   }
 
-  async function handleContribution() {
-    const value = window.prompt(
-      `How much would you like to add to "${goal.name}"?`,
-    );
+  // async function handleContribution() {
+  //   const value = window.prompt(
+  //     `How much would you like to add to "${goal.name}"?`,
+  //   );
 
-    if (!value) return;
+  //   if (!value) return;
 
-    const amount = Number(value);
+  //   const amount = Number(value);
 
-    if (!Number.isFinite(amount) || amount <= 0) {
-      return;
-    }
+  //   if (!Number.isFinite(amount) || amount <= 0) {
+  //     return;
+  //   }
 
-    await contributeToGoal(goal.id!, amount);
-  }
+  //   await contributeToGoal(goal.id!, amount);
+  // }
 
   async function handleDelete() {
     const confirmed = window.confirm(`Delete "${goal.name}"?`);
@@ -82,7 +83,7 @@ export function GoalCard({ goal, onEdit }: GoalCardProps) {
           <button
             type="button"
             onClick={() => onEdit(goal)}
-            className="rounded-md p-2 hover:bg-muted"
+            className="rounded-md p-2 cursor-pointer hover:bg-muted"
             aria-label={`Edit ${goal.name}`}
           >
             <Pencil className="h-4 w-4" />
@@ -91,7 +92,7 @@ export function GoalCard({ goal, onEdit }: GoalCardProps) {
           <button
             type="button"
             onClick={handleDelete}
-            className="rounded-md p-2 text-destructive hover:bg-destructive/10"
+            className="rounded-md cursor-pointer p-2 text-destructive hover:bg-destructive/10"
             aria-label={`Delete ${goal.name}`}
           >
             <Trash2 className="h-4 w-4" />
@@ -130,12 +131,17 @@ export function GoalCard({ goal, onEdit }: GoalCardProps) {
 
       <button
         type="button"
-        onClick={handleContribution}
-        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+        onClick={() => setContributionOpen(true)}
+        className="mt-5 cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
       >
         <Plus className="h-4 w-4" />
-        Add contribution
+        Contribute
       </button>
+      <GoalContributionModal
+        goal={goal}
+        open={contributionOpen}
+        onClose={() => setContributionOpen(false)}
+      />
     </div>
   );
 }

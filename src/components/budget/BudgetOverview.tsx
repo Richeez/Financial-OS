@@ -43,9 +43,7 @@ export function BudgetOverview({ month }: BudgetOverviewProps) {
   const actualTransactions = transactions ?? [];
 
   function formatCurrency(amount: number) {
-    return formatAmount(amount, "NGN", {
-      abbreviationStartFrom: 1_000,
-    }).abbreviated;
+    return formatAmount(amount).abbreviated;
   }
 
   const totalBudget = useMemo(() => {

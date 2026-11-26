@@ -103,7 +103,7 @@ type SupportedCurrency = keyof typeof currencyToLocaleMap;
 type CurrencyCode = SupportedCurrency | (string & {});
 
 const DEFAULT_DECIMAL_PLACES = 2;
-const DEFAULT_ABBREVIATION_START_FROM = 1_000_000;
+const DEFAULT_ABBREVIATION_START_FROM = 9_999_999;
 
 // Resolve locale
 const getLocaleForCurrency = (currency: CurrencyCode): string => {

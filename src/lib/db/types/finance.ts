@@ -29,6 +29,9 @@ export interface Transaction {
   createdAt: string;
 
   updatedAt?: string;
+
+  // Links a goal contribution to its goal.
+  goalId?: number;
 }
 
 export interface Budget {
@@ -73,4 +76,5 @@ export interface FinancialSettings {
   tithePercentage: number;
 
   minimumBalance: number;
+  openingBalance: number;
 }

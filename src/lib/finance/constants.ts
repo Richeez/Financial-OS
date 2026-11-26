@@ -4,6 +4,7 @@ export const DEFAULT_PROFILE: FinancialSettings = {
   monthlyIncome: 150_000,
   tithePercentage: 10,
   minimumBalance: 50_000,
+  openingBalance: 0,
 };
 
 export const DEFAULT_GOALS = [

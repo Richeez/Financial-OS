@@ -1,8 +1,9 @@
 import {
-    createTransaction,
-    deleteTransaction,
-    getTransactions,
-    updateTransaction,
+  createTransaction,
+  deleteTransaction,
+  getTransactions,
+  updateTransaction,
+  UpdateTransactionInput,
 } from "@/lib/db/transactions";
 
 import { Transaction } from "@/lib/db/types/finance";
@@ -18,7 +19,7 @@ export async function addTransaction(
 
 export async function editTransaction(
   id: number,
-  transaction: Partial<Transaction>,
+  transaction: UpdateTransactionInput,
 ) {
   return updateTransaction(id, transaction);
 }

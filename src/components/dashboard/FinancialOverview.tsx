@@ -19,9 +19,7 @@ export function FinancialOverview() {
   const balance = calculateAvailableBalance(transactions);
 
   function formatCurrency(amount: number) {
-    return formatAmount(amount, "NGN", {
-      abbreviationStartFrom: 1_000,
-    }).abbreviated;
+    return formatAmount(amount).abbreviated;
   }
 
   return (

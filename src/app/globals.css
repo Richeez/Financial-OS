@@ -1,15 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
+  --background: #ffffff;
   --foreground: #171717;
+
+  /* Financial OS */
+  --primary: #6424a7;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f3eafa;
+  --secondary-foreground: #6424a7;
+
+  --muted: #f8f7fa;
+  --muted-foreground: #6b6570;
+
+  --border: #e5e1e8;
+  --input: #e5e1e8;
+  --ring: #6424a7;
+
+  --card: #ffffff;
+  --card-foreground: #171717;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-mono: monospace;
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 * {

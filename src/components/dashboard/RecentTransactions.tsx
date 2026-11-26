@@ -24,7 +24,7 @@ export function RecentTransactions() {
         </Link>
       </div>
 
-      <TransactionList />
+      <TransactionList length={5} />
     </section>
   );
 }

@@ -15,7 +15,7 @@ export function TransactionModal({ open, onClose }: TransactionModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center bg-black/50 p-0 md:items-center md:p-4"
+      className="fixed inset-0 z-100 flex items-end justify-center bg-black/50 p-0 md:items-center md:p-4"
       onMouseDown={onClose}
     >
       <div

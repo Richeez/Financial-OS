@@ -19,13 +19,11 @@ const categoryLabels: Record<string, string> = {
   other: "Other",
 };
 
-export function TransactionList() {
+export function TransactionList({ length }: { length?: number }) {
   const transactions = useTransactions();
 
   function formatCurrency(amount: number) {
-    return formatAmount(amount, "NGN", {
-      abbreviationStartFrom: 1_000,
-    }).abbreviated;
+    return formatAmount(amount).abbreviated;
   }
 
   if (transactions.length === 0) {
@@ -42,65 +40,67 @@ export function TransactionList() {
 
   return (
     <div className="space-y-2">
-      {transactions.map((transaction) => {
-        const income = transaction.type === "income";
+      {transactions
+        ?.slice(0, length ?? transactions.length)
+        ?.map((transaction) => {
+          const income = transaction.type === "income";
 
-        return (
-          <div
-            key={transaction.id}
-            className="flex items-center gap-3 rounded-xl border bg-card p-4"
-          >
+          return (
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                income
-                  ? "bg-emerald-500/10 text-emerald-600"
-                  : "bg-red-500/10 text-red-600"
-              }`}
+              key={transaction.id}
+              className="flex items-center gap-3 rounded-xl border bg-card p-4"
             >
-              {income ? (
-                <ArrowDownLeft className="h-5 w-5" />
-              ) : (
-                <ArrowUpRight className="h-5 w-5" />
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">
-                {transaction.description}
-              </p>
-
-              <p className="mt-1 text-xs text-muted-foreground">
-                {transaction.category
-                  ? categoryLabels[transaction.category]
-                  : "Income"}{" "}
-                · {transaction.date}
-              </p>
-            </div>
-
-            <div className="text-right">
-              <p
-                className={`text-sm font-semibold ${
-                  income ? "text-emerald-600" : "text-foreground"
+              <div
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                  income
+                    ? "bg-emerald-500/10 text-emerald-600"
+                    : "bg-red-500/10 text-red-600"
                 }`}
               >
-                {income ? "+" : "-"}
-                {formatCurrency(transaction.amount)}
-              </p>
+                {income ? (
+                  <ArrowDownLeft className="h-5 w-5" />
+                ) : (
+                  <ArrowUpRight className="h-5 w-5" />
+                )}
+              </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  transaction.id && removeTransaction(transaction.id)
-                }
-                className="mt-1 text-muted-foreground hover:text-destructive"
-                aria-label="Delete transaction"
-              >
-                <Trash2 className="ml-auto h-3.5 w-3.5" />
-              </button>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">
+                  {transaction.description}
+                </p>
+
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {transaction.category
+                    ? categoryLabels[transaction.category]
+                    : "Income"}{" "}
+                  · {transaction.date}
+                </p>
+              </div>
+
+              <div className="text-right">
+                <p
+                  className={`text-sm font-semibold ${
+                    income ? "text-emerald-600" : "text-foreground"
+                  }`}
+                >
+                  {income ? "+" : "-"}
+                  {formatCurrency(transaction.amount)}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    transaction.id && removeTransaction(transaction.id)
+                  }
+                  className="mt-1 text-muted-foreground cursor-pointer hover:text-destructive"
+                  aria-label="Delete transaction"
+                >
+                  <Trash2 className="ml-auto h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
     </div>
   );
 }
