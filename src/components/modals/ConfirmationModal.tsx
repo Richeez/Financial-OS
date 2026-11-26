@@ -1,7 +1,7 @@
 "use client";
 
-import { getErrorMessage } from "@/utils";
-import Image from "next/image";
+import { formatAmount, getErrorMessage } from "@/utils";
+import { AlertTriangle } from "lucide-react";
 import React, { useEffect, useId, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import DynamicModal from ".";
@@ -9,6 +9,7 @@ import Button from "../ui/Button";
 import Checkbox from "../ui/CheckBox";
 
 type ConfirmationModalProps = {
+  data?: any;
   open: boolean;
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   title: string;
@@ -28,6 +29,7 @@ type ConfirmationModalProps = {
   equal?: boolean;
   showTextarea?: boolean;
   initialReason?: string;
+  type?: string;
   confirmButtonVariant?: "secondary" | "danger" | "primary" | "success";
   cancelButtonVariant?: "secondary" | "danger" | "primary" | "success";
   loadingText?: string;
@@ -35,6 +37,7 @@ type ConfirmationModalProps = {
 };
 
 export default function ConfirmationModal({
+  data,
   open,
   setOpen,
   title,
@@ -56,8 +59,9 @@ export default function ConfirmationModal({
   confirmButtonVariant = "danger",
   cancelButtonVariant = "secondary",
   loadingText = "Processing...",
-  resetAll,
+  type,
 }: ConfirmationModalProps) {
+  console.log("🚀 ~ ConfirmationModal ~ data:", data);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isChecked, setIsChecked] = useState(false);
@@ -109,29 +113,31 @@ export default function ConfirmationModal({
       ariaLabel={titleId}
       ariaDescription={descId}
       className={twMerge(
-        "pt-8 pb-8 pr-15 pl-15 flex flex-col items-center justify-center w-[40vw]",
+        "pt-8 pb-8 pr-6 pl-6 flex flex-col items-center justify-center max-w-md",
         modalClassName,
       )}
       backdropClassName="bg-black/40"
     >
       <div className=" w-full flex flex-col justify-center items-center gap-2">
-        <Image
-          src={src}
-          alt="confirmation icon"
-          width={imgSize}
-          height={imgSize}
-        />
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-destructive/10">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+            </div>
 
-        <div className="text-center">
-          <h2 id={titleId} className="font-larken-bold! capitalize text-2xl">
-            {title}
-          </h2>
-          <p id={descId} className="mt-3 text-center font-faktum text-gray-800">
-            {modalDetails}
-          </p>
-          {extraText && (
-            <p className="font-faktum text-gray-800">{extraText}</p>
-          )}
+            <div>
+              <h2 id={titleId} className="text-lg font-semibold">
+                {title}
+              </h2>
+              <p id={descId} className="mt-1 text-sm text-muted-foreground">
+                {modalDetails}
+              </p>
+
+              {extraText && (
+                <p className="font-faktum text-gray-800">{extraText}</p>
+              )}
+            </div>
+          </div>
         </div>
 
         {showTextarea && (
@@ -146,6 +152,28 @@ export default function ConfirmationModal({
           />
         )}
 
+        <div className="mt-3 rounded-xl bg-muted/50 p-4">
+          <p className="text-sm font-medium">{data?.description}</p>
+
+          {type === "transaction" && (
+            <p
+              className={`mt-1 text-lg font-bold ${
+                data?.type === "income" ? "text-emerald-600" : "text-rose-600"
+              }`}
+            >
+              {data?.amount && data?.type === "income" ? "+" : "-"}
+              {formatAmount(data?.amount).abbreviated}
+            </p>
+          )}
+        </div>
+
+        {data?.goalId !== undefined && (
+          <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
+            This is linked to a financial goal. Deleting it will also reverse
+            the contribution from that goal.
+          </div>
+        )}
+
         {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}
 
         {showCheckbox && (
@@ -157,11 +185,10 @@ export default function ConfirmationModal({
           />
         )}
 
-        <div className="mt-4 flex gap-5">
+        <div className="mt-6 flex justify-end gap-5">
           <Button
             variant={cancelButtonVariant}
-            className={`rounded border px-10 py-3 text-sm ${equal && "flex-1"}`}
-            // className={`bg-transparent border-Neutrals300 rounded border px-10 py-3 text-Neutrals900 text-sm hover:bg-Neutrals100 ${equal && "flex-1"}`}
+            className={`rounded border px-4 py-2.5 text-sm ${equal && "flex-1"}`}
             onClick={handleClose}
             disabled={isSubmitting}
           >
@@ -169,8 +196,7 @@ export default function ConfirmationModal({
           </Button>
           <Button
             variant={confirmButtonVariant}
-            className={`px-10 py-3 text-sm rounded-lg  ${equal && "flex-1"}`}
-            // className={`bg-[#D00416]  border  px-10 py-3 text-sm rounded-lg hover:bg-red-700 disabled:bg-[#D00416] disabled:opacity-60 ${equal && "flex-1"}`}
+            className={`px-4 py-2.5 text-sm rounded-lg  ${equal && "flex-1"}`}
             onClick={handleConfirm}
             disabled={isSubmitting || (showCheckbox && !isChecked)}
           >

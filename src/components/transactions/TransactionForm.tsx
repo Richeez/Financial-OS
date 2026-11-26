@@ -115,7 +115,7 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
             className={`rounded-lg border px-4 py-3 text-sm font-medium ${
               type === "expense"
                 ? "border-destructive bg-destructive/10 text-destructive"
-                : "border-border"
+                : "border-border cursor-pointer"
             }`}
           >
             Expense
@@ -127,7 +127,7 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
             className={`rounded-lg border px-4 py-3 text-sm font-medium ${
               type === "income"
                 ? "border-emerald-500 bg-emerald-500/10 text-emerald-600"
-                : "border-border"
+                : "border-border cursor-pointer"
             }`}
           >
             Income

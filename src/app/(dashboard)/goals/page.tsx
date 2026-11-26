@@ -104,7 +104,7 @@ export default function GoalsPage() {
           </div>
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
-            {goals.map((goal) => (
+            {goals?.map((goal) => (
               <GoalCard key={goal.id} goal={goal} onEdit={setEditingGoal} />
             ))}
           </div>

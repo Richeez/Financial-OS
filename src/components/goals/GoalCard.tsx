@@ -10,6 +10,7 @@ import {
 } from "@/lib/finance/calculations";
 import { formatAmount } from "@/utils";
 import { useState } from "react";
+import ConfirmationModal from "../modals/ConfirmationModal";
 import { GoalContributionModal } from "../modals/GoalContributionModal";
 
 interface GoalCardProps {
@@ -27,6 +28,7 @@ const typeLabels = {
 
 export function GoalCard({ goal, onEdit }: GoalCardProps) {
   const [contributionOpen, setContributionOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const progress = calculateProgress(goal.currentAmount, goal.targetAmount);
 
   const remaining = calculateGoalRemaining(
@@ -55,9 +57,7 @@ export function GoalCard({ goal, onEdit }: GoalCardProps) {
   // }
 
   async function handleDelete() {
-    const confirmed = window.confirm(`Delete "${goal.name}"?`);
-
-    if (!confirmed || !goal.id) return;
+    if (!goal.id) return;
 
     await deleteGoal(goal.id);
   }
@@ -91,7 +91,7 @@ export function GoalCard({ goal, onEdit }: GoalCardProps) {
 
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={() => setOpen(true)}
             className="rounded-md cursor-pointer p-2 text-destructive hover:bg-destructive/10"
             aria-label={`Delete ${goal.name}`}
           >
@@ -141,6 +141,14 @@ export function GoalCard({ goal, onEdit }: GoalCardProps) {
         goal={goal}
         open={contributionOpen}
         onClose={() => setContributionOpen(false)}
+      />
+
+      <ConfirmationModal
+        data={goal}
+        open={open}
+        setOpen={setOpen}
+        title="Delete Goal?"
+        onConfirm={handleDelete}
       />
     </div>
   );
