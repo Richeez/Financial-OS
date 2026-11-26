@@ -317,3 +317,19 @@ export function formatMonth(month: string): string {
     year: "numeric",
   }).format(new Date(Number(year), Number(monthNumber) - 1, 1));
 }
+
+const DEFAULT_MESSAGE = "Something went wrong. Please try again.";
+
+export const getErrorMessage = (
+  error: unknown,
+  fallbackMessage = DEFAULT_MESSAGE,
+): string => {
+  if (typeof error === "string") return error;
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  // Don't expose raw Axios errors or internal JavaScript exceptions.
+  return fallbackMessage;
+};
