@@ -10,6 +10,10 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useDashboardData } from "@/hooks/use-dashboard-data";
+import { calculateFinancialHealthScore } from "@/lib/finance/health-score";
+import { getCurrentMonth } from "@/utils";
+
 const navigation = [
   {
     label: "Dashboard",
@@ -40,6 +44,13 @@ const navigation = [
 
 export function Sidebar() {
   const pathname = usePathname();
+
+  const currentMonth = getCurrentMonth();
+  const dashboardData = useDashboardData(currentMonth);
+
+  const healthScore = dashboardData
+    ? calculateFinancialHealthScore(dashboardData)
+    : null;
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r bg-card md:block">
@@ -88,7 +99,10 @@ export function Sidebar() {
           <div className="rounded-xl bg-muted p-4">
             <p className="text-xs font-medium">Financial health</p>
 
-            <p className="mt-1 text-2xl font-bold">78%</p>
+            <p className="mt-1 text-2xl font-bold">
+              {" "}
+              {healthScore ? `${healthScore}%` : "--"}
+            </p>
 
             <p className="mt-1 text-xs text-muted-foreground">
               Keep building your savings.

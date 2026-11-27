@@ -11,8 +11,10 @@ import { SpendingByCategory } from "@/components/dashboard/SpendingByCategory";
 import { TransactionModal } from "@/components/modals/TransactionModal";
 
 import { BudgetProgress } from "@/components/dashboard/BudgetProgress";
+import { FinancialHealthScore } from "@/components/dashboard/FinancialHealthScore";
 import { useDashboardData } from "@/hooks/use-dashboard-data";
 import { formatMonth, getCurrentMonth } from "@/utils";
+
 export default function DashboardPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(getCurrentMonth());
@@ -70,12 +72,6 @@ export default function DashboardPage() {
               />
             </div>
 
-            {/* <div className="grid gap-6 lg:grid-cols-2">
-              <GoalProgress goals={data.goals} />
-
-              <FinancialHealthScore data={data} />
-            </div> */}
-
             <div className="grid gap-6 lg:grid-cols-2">
               <BudgetProgress
                 budget={data.budget}
@@ -84,6 +80,7 @@ export default function DashboardPage() {
 
               <GoalProgress goals={data.goals} />
             </div>
+            <FinancialHealthScore data={data} />
 
             <DashboardRecentTransactions
               transactions={data.monthlyTransactions}

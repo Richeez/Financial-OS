@@ -10,7 +10,7 @@ import {
   type TransactionFilters as Filters,
 } from "@/lib/finance/transaction-filters";
 import { formatAmount } from "@/utils";
-import { Plus } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { TransactionDeleteModal } from "@/components/modals/TransactionDeleteModal";
@@ -196,11 +196,15 @@ function TransactionRow({
         <div
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
             isIncome
-              ? "bg-emerald-100 text-emerald-600"
-              : "bg-rose-100 text-rose-600"
+              ? "bg-emerald-100 text-emerald-700"
+              : "bg-rose-100 text-rose-700"
           }`}
         >
-          {isIncome ? "+" : "-"}
+          {isIncome ? (
+            <ArrowDownLeft className="h-5 w-5" />
+          ) : (
+            <ArrowUpRight className="h-5 w-5" />
+          )}
         </div>
 
         <div className="min-w-0 flex-1">

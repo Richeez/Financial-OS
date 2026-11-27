@@ -1,6 +1,13 @@
 "use client";
 
 import type { DashboardData } from "@/hooks/use-dashboard-data";
+import {
+  getBalanceSafetyScore,
+  getBudgetScore,
+  getCashFlowScore,
+  getDebtScore,
+  getSavingsScore,
+} from "@/lib/finance/health-score";
 import { formatAmount } from "@/utils";
 
 interface FinancialHealthScoreProps {
@@ -9,69 +16,9 @@ interface FinancialHealthScoreProps {
 
 interface ScoreFactor {
   label: string;
-  score: number;
+  score: number | null;
   weight: number;
   description: string;
-}
-
-function clampScore(value: number): number {
-  return Math.max(0, Math.min(value, 100));
-}
-
-function getCashFlowScore(data: DashboardData): number {
-  if (data.income <= 0) {
-    return 0;
-  }
-
-  return clampScore((data.cashFlow / data.income) * 100);
-}
-
-function getBalanceSafetyScore(data: DashboardData): number {
-  const minimumBalance = data.settings?.minimumBalance ?? 0;
-
-  if (minimumBalance <= 0) {
-    return data.availableBalance >= 0 ? 100 : 0;
-  }
-
-  return clampScore((data.availableBalance / minimumBalance) * 100);
-}
-
-function getBudgetScore(data: DashboardData): number | null {
-  if (!data.totalBudget) {
-    return null;
-  }
-
-  const utilization = data.budgetUtilization;
-
-  if (utilization <= 80) {
-    return 100;
-  }
-
-  if (utilization <= 100) {
-    return clampScore(100 - (utilization - 80) * 1.5);
-  }
-
-  if (utilization <= 120) {
-    return clampScore(70 - (utilization - 100) * 2);
-  }
-
-  return clampScore(30 - (utilization - 120) * 0.75);
-}
-
-function getSavingsScore(data: DashboardData): number | null {
-  if (data.savingsTarget <= 0) {
-    return null;
-  }
-
-  return clampScore((data.savingsCurrent / data.savingsTarget) * 100);
-}
-
-function getDebtScore(data: DashboardData): number | null {
-  if (data.debtTarget <= 0) {
-    return null;
-  }
-
-  return clampScore((data.debtCurrent / data.debtTarget) * 100);
 }
 
 function getScoreColor(score: number): string {
@@ -161,7 +108,7 @@ export function FinancialHealthScore({ data }: FinancialHealthScoreProps) {
   const score =
     totalWeight > 0
       ? factors.reduce(
-          (total, factor) => total + factor.score * factor.weight,
+          (total, factor) => total + (factor?.score ?? 0) * factor.weight,
           0,
         ) / totalWeight
       : 0;
@@ -200,7 +147,7 @@ export function FinancialHealthScore({ data }: FinancialHealthScoreProps) {
       </div>
 
       <div className="mt-8 space-y-5">
-        {factors.map((factor) => (
+        {factors?.map((factor) => (
           <div key={factor.label}>
             <div className="mb-2 flex items-start justify-between gap-4">
               <div>
@@ -213,7 +160,7 @@ export function FinancialHealthScore({ data }: FinancialHealthScoreProps) {
 
               <div className="shrink-0 text-right">
                 <p className="text-sm font-semibold">
-                  {Math.round(factor.score)}
+                  {factor.score !== null ? Math.round(factor.score) : "N/A"}
                 </p>
 
                 <p className="text-xs text-muted-foreground">
@@ -225,14 +172,14 @@ export function FinancialHealthScore({ data }: FinancialHealthScoreProps) {
             <div className="h-2 overflow-hidden rounded-full bg-muted">
               <div
                 className={`h-full rounded-full transition-all ${
-                  factor.score >= 80
+                  factor.score !== null && factor.score >= 80
                     ? "bg-emerald-500"
-                    : factor.score >= 60
+                    : factor.score !== null && factor.score >= 60
                       ? "bg-amber-500"
                       : "bg-destructive"
                 }`}
                 style={{
-                  width: `${factor.score}%`,
+                  width: `${factor.score !== null ? factor.score : 0}%`,
                 }}
               />
             </div>

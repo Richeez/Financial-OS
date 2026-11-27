@@ -61,7 +61,6 @@ export default function ConfirmationModal({
   loadingText = "Processing...",
   type,
 }: ConfirmationModalProps) {
-  console.log("🚀 ~ ConfirmationModal ~ data:", data);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isChecked, setIsChecked] = useState(false);
@@ -169,9 +168,14 @@ export default function ConfirmationModal({
 
         {data?.goalId !== undefined && (
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
-            This is linked to a financial goal. Deleting it will also reverse
-            the contribution from that goal.
+            Deleting this goal will permanently remove the goal and all
+            transactions associated with its contribution. This will also affect
+            your recorded expenses and available balance.
           </div>
+          // <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
+          //   This is linked to a financial goal. Deleting it will also reverse
+          //   the contribution from that goal.
+          // </div>
         )}
 
         {error ? <p className="mt-2 text-sm text-red-600">{error}</p> : null}

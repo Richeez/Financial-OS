@@ -1,8 +1,16 @@
 "use client";
 
-import { BarChart3, CreditCard, LayoutDashboard, Target } from "lucide-react";
+import {
+  BarChart3,
+  CreditCard,
+  LayoutDashboard,
+  MoreHorizontal,
+  Settings,
+  Target,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Dropdown from "../ui/Dropdown";
 
 const navigation = [
   {
@@ -32,7 +40,7 @@ export function MobileNav() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur md:hidden">
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {navigation.map((item) => {
           const Icon = item.icon;
 
@@ -54,7 +62,58 @@ export function MobileNav() {
             </Link>
           );
         })}
+
+        <Dropdown
+          trigger={
+            <div className="flex flex-col items-center text-muted-foreground gap-1 py-3 text-xs">
+              <MoreHorizontal className="h-5 w-5" />
+              <span>More</span>
+            </div>
+          }
+          content={
+            <>
+              <div className="grid gap-2">
+                <Link
+                  href="/settings"
+                  className="flex items-center gap-3 rounded-lg p-3 hover:bg-muted"
+                >
+                  <Settings className="h-5 w-5" />
+                  <div>
+                    <p className="font-medium">Settings</p>
+                    <p className="text-xs text-muted-foreground">
+                      Manage your financial configuration
+                    </p>
+                  </div>
+                </Link>
+              </div>
+            </>
+          }
+        />
       </div>
+
+      {/* <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
+  <DialogContent className="sm:max-w-sm">
+    <DialogHeader>
+      <DialogTitle>More</DialogTitle>
+    </DialogHeader>
+
+    <div className="grid gap-2">
+      <Link
+        href="/settings"
+        onClick={() => setMoreOpen(false)}
+        className="flex items-center gap-3 rounded-lg p-3 hover:bg-muted"
+      >
+        <Settings className="h-5 w-5" />
+        <div>
+          <p className="font-medium">Settings</p>
+          <p className="text-xs text-muted-foreground">
+            Manage your financial configuration
+          </p>
+        </div>
+      </Link>
+    </div>
+  </DialogContent>
+</Dialog> */}
     </nav>
   );
 }
