@@ -1,553 +1,627 @@
-# Financial OS — Application Documentation
+# Financial OS
 
-> **Personal Finance Management System**
->
-> Financial OS is a personal finance management application designed to help individuals track income, manage expenses, plan budgets, monitor financial goals, understand cash flow, and make informed financial decisions.
+> **Understand your money. Manage your finances. Build your future.**
 
-| Property                | Details                                 |
-| ----------------------- | --------------------------------------- |
-| Application             | Financial OS                            |
-| Version                 | 0.1.0                                   |
-| Application type        | Personal finance management application |
-| Framework               | Next.js 16                              |
-| Language                | TypeScript                              |
-| UI                      | React 19, Tailwind CSS 4                |
-| Database                | IndexedDB                               |
-| Database library        | Dexie.js                                |
-| Reactive database hooks | Dexie React Hooks                       |
-| Validation              | Zod                                     |
-| Icons                   | Lucide React                            |
-| Deployment target       | Vercel                                  |
-| Application model       | Client-side, local-first                |
-| Currency focus          | Nigerian Naira (NGN)                    |
-| Banking integration     | Planned, not implemented                |
+Financial OS is a local-first personal finance management application designed to help users track income and expenses, manage monthly budgets, monitor financial goals, understand cash flow, and develop better financial habits.
+
+The application is designed around a simple principle:
+
+> **Financial decisions should be based on recorded financial data, clearly separated plans, and transparent calculations.**
 
 ---
 
-# 1. Introduction
+## Table of Contents
 
-## 1.1 What is Financial OS?
-
-Financial OS is a personal financial management system that provides a centralized environment for recording, organizing, monitoring, and analyzing personal financial activities.
-
-It is designed to give users visibility into:
-
-- How much money they earn.
-- How much money they spend.
-- Where their money goes.
-- How closely they follow their budgets.
-- How much money remains available.
-- How much debt they have repaid.
-- How much they have saved.
-- How close they are to achieving financial goals.
-- Whether their financial habits are improving.
-
-Rather than relying on spreadsheets, handwritten records, or disconnected financial applications, Financial OS brings these activities together in one dashboard.
-
-## 1.2 Vision
-
-To provide a simple, reliable, and extensible personal finance management system that helps users understand their financial position, establish better financial habits, and make decisions based on actual financial activity.
-
-## 1.3 Mission
-
-To make personal financial management easier through:
-
-- Accurate financial records.
-- Practical budgeting tools.
-- Financial goal tracking.
-- Automated calculations.
-- Visual financial insights.
-- Accessible, responsive application design.
-- Reliable local data storage.
-- Future financial institution integrations.
-
-## 1.4 Core philosophy
-
-Financial OS is built around one important principle:
-
-**Financial decisions should be based on actual financial activity, not assumptions or planned figures.**
-
-For this reason, the application distinguishes between:
-
-| Concept           | Meaning                                                      |
-| ----------------- | ------------------------------------------------------------ |
-| Planned income    | Expected income                                              |
-| Actual income     | Income recorded through transactions                         |
-| Planned expenses  | Budget allocations                                           |
-| Actual expenses   | Expenses recorded through transactions                       |
-| Goal target       | Desired financial milestone                                  |
-| Goal progress     | Amount actually accumulated, repaid, or achieved             |
-| Available balance | Opening balance plus recorded income minus recorded expenses |
-
-This separation prevents the application from presenting financial projections as actual financial results.
+- [1. Product Overview](#1-product-overview)
+- [2. Product Vision](#2-product-vision)
+- [3. Objectives](#3-objectives)
+- [4. Core Principles](#4-core-principles)
+- [5. Technology Stack](#5-technology-stack)
+- [6. System Architecture](#6-system-architecture)
+- [7. Application Structure](#7-application-structure)
+- [8. Main Routes](#8-main-routes)
+- [9. Core Features](#9-core-features)
+- [10. Financial Model](#10-financial-model)
+- [11. Dashboard](#11-dashboard)
+- [12. Transactions](#12-transactions)
+- [13. Budgets](#13-budgets)
+- [14. Financial Goals](#14-financial-goals)
+- [15. Settings](#15-settings)
+- [16. Financial Calculations](#16-financial-calculations)
+- [17. Financial Health Score](#17-financial-health-score)
+- [18. Database](#18-database)
+- [19. Data Integrity](#19-data-integrity)
+- [20. Security and Privacy](#20-security-and-privacy)
+- [21. Progressive Web App](#21-progressive-web-app)
+- [22. Offline Capability](#22-offline-capability)
+- [23. Banking Integration](#23-banking-integration)
+- [24. Error Handling](#24-error-handling)
+- [25. Performance](#25-performance)
+- [26. Accessibility](#26-accessibility)
+- [27. Testing Strategy](#27-testing-strategy)
+- [28. Deployment](#28-deployment)
+- [29. Limitations](#29-limitations)
+- [30. Roadmap](#30-roadmap)
+- [31. Future Architecture](#31-future-architecture)
+- [32. Documentation](#32-documentation)
+- [33. Guiding Questions](#33-guiding-questions)
+- [34. Conclusion](#34-conclusion)
 
 ---
 
-# 2. Application Objectives
+# 1. Product Overview
 
-Financial OS aims to achieve the following objectives.
+Financial OS is a personal finance management application focused on helping users understand and control their finances.
 
-### 2.1 Income management
+The application provides a centralized place to:
 
-Allow users to record and monitor money received from different income sources.
+- Record income.
+- Record expenses.
+- Create monthly budgets.
+- Track spending.
+- Create financial goals.
+- Monitor savings progress.
+- Monitor debt repayment.
+- Review cash flow.
+- Analyze spending categories.
+- Monitor budget utilization.
+- Review financial trends.
+- Understand financial health.
 
-Examples:
+Financial OS is currently designed as a **local-first application**.
 
-- Salary.
-- Freelance work.
-- Business income.
-- Contract payments.
-- Gifts.
-- Other income sources.
+Financial data is stored locally in the user's browser using IndexedDB through Dexie.js.
 
-### 2.2 Expense management
+There is currently:
 
-Allow users to record, categorize, and analyze expenses.
+- No banking integration.
+- No Open Banking connection.
+- No cloud synchronization.
+- No remote financial database.
+- No bank credential storage.
+- No cross-device synchronization.
 
-Examples:
-
-- Food.
-- Transportation.
-- Data.
-- Family support.
-- Miscellaneous expenses.
-- Debt repayment.
-- Savings contributions.
-- Investments.
-
-### 2.3 Budget management
-
-Allow users to establish monthly spending limits and compare planned expenditure against actual expenditure.
-
-### 2.4 Financial goal management
-
-Allow users to establish measurable financial goals and track their progress.
-
-Examples:
-
-- Emergency fund.
-- Debt repayment.
-- Laptop purchase.
-- Savings.
-- Investments.
-- Other purchases.
-
-### 2.5 Financial monitoring
-
-Provide a dashboard that summarizes financial activity and highlights areas requiring attention.
-
-### 2.6 Financial awareness
-
-Help users understand their spending patterns, cash flow, financial progress, and financial position.
+Banking functionality is planned for a future phase and is documented separately.
 
 ---
 
-# 3. Technology Stack
+# 2. Product Vision
 
-## 3.1 Frontend
+The long-term vision of Financial OS is to become a personal financial operating system that helps users move from simply recording transactions to actively understanding, planning, and improving their financial position.
 
-### Next.js
+The application should eventually provide a complete financial picture covering:
 
-Next.js provides the application framework.
+```text
+Income
+   ↓
+Expenses
+   ↓
+Budget
+   ↓
+Cash Flow
+   ↓
+Savings
+   ↓
+Debt
+   ↓
+Investments
+   ↓
+Net Worth
+   ↓
+Financial Goals
+   ↓
+Financial Decisions
+```
+
+The system should remain understandable even as it becomes more advanced.
+
+---
+
+# 3. Objectives
+
+Financial OS aims to:
+
+1. Make personal finances easier to understand.
+2. Give users visibility into where money comes from.
+3. Give users visibility into where money goes.
+4. Help users plan spending.
+5. Help users track actual spending against plans.
+6. Help users track financial goals.
+7. Help users monitor debt repayment.
+8. Help users monitor savings.
+9. Provide useful financial insights.
+10. Reduce dependence on spreadsheets for everyday tracking.
+11. Provide a reliable local financial record.
+12. Eventually support connected financial accounts.
+
+---
+
+# 4. Core Principles
+
+## 4.1 Planned vs Actual
+
+Financial OS must clearly distinguish between planned financial activity and actual financial activity.
+
+For example:
+
+```text
+Planned Income
+       ≠
+Actual Income
+```
+
+```text
+Budget Allocation
+       ≠
+Actual Expense
+```
+
+```text
+Goal Target
+       ≠
+Goal Contribution
+```
+
+```text
+Planned Savings
+       ≠
+Actual Savings
+```
+
+A plan should never automatically be treated as a completed financial transaction.
+
+---
+
+## 4.2 Recorded vs Calculated
+
+The application should distinguish between data that is stored and values that are derived.
+
+For example:
+
+### Recorded
+
+```text
+Income Transaction
+Expense Transaction
+Budget
+Goal
+Opening Balance
+```
+
+### Calculated
+
+```text
+Total Income
+Total Expenses
+Cash Flow
+Budget Utilization
+Budget Remaining
+Goal Progress
+Available Balance
+Financial Health Score
+```
+
+Calculated values should generally be derived from authoritative stored data rather than duplicated unnecessarily.
+
+---
+
+## 4.3 No Fabricated Financial Data
+
+Financial OS should never create artificial transactions or financial progress simply to make the dashboard appear complete.
+
+For example, if a user plans to save ₦20,000 but does not record a saving transaction:
+
+```text
+Planned Savings = ₦20,000
+Actual Savings = ₦0
+```
+
+The application must not automatically report:
+
+```text
+Actual Savings = ₦20,000
+```
+
+---
+
+## 4.4 Transparent Calculations
+
+Financial calculations should be explainable.
+
+A user should be able to understand why a number appears on the dashboard.
+
+---
+
+## 4.5 Local-First
+
+The current application should work primarily from local browser data.
+
+This allows core financial functionality to remain available without requiring a remote financial backend.
+
+---
+
+## 4.6 Financial Accuracy Over Visual Completeness
+
+A dashboard with incomplete data is better than a dashboard containing misleading financial figures.
+
+---
+
+# 5. Technology Stack
+
+| Area             | Technology                           |
+| ---------------- | ------------------------------------ |
+| Framework        | Next.js                              |
+| UI Library       | React                                |
+| Language         | TypeScript                           |
+| Styling          | Tailwind CSS                         |
+| Component System | @floating-ui/react                   |
+| Database         | Dexie.js                             |
+| Storage          | IndexedDB                            |
+| Reactive Queries | dexie-react-hooks                    |
+| Validation       | Zod                                  |
+| Icons            | Lucide React                         |
+| Date Utilities   | date-fns                             |
+| Deployment       | Vercel-compatible Next.js deployment |
+| Application Type | Progressive Web App                  |
+
+---
+
+# 6. System Architecture
+
+The current architecture follows a local-first model.
+
+```text
+┌──────────────────────────────┐
+│          Next.js UI          │
+│                              │
+│ Dashboard / Transactions     │
+│ Budget / Goals / Settings    │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│        React Hooks           │
+│        useLiveQuery()        │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│      Finance Services        │
+│                              │
+│ Calculations / Validation    │
+│ Financial Mutations          │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│           Dexie.js           │
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│          IndexedDB           │
+│       Browser Storage        │
+└──────────────────────────────┘
+```
+
+---
+
+## 6.1 Presentation Layer
+
+The presentation layer consists of:
+
+- Next.js pages.
+- React components.
+- UI components.
+- Forms.
+- Charts.
+- Cards.
+- Navigation.
+- Dialogs.
+- Empty states.
+- Loading states.
+- Error states.
+
+The presentation layer should primarily be responsible for displaying information and collecting user input.
+
+Complex financial calculations should not be unnecessarily embedded directly inside UI components.
+
+---
+
+## 6.2 Hooks Layer
+
+React hooks provide data to components.
+
+Examples include:
+
+```text
+use-transactions
+use-budget
+use-goals
+use-dashboard-data
+```
+
+Hooks can use `useLiveQuery()` to react to IndexedDB changes.
+
+---
+
+## 6.3 Finance Layer
+
+The finance layer contains reusable financial logic.
 
 Responsibilities include:
 
-- Application routing.
-- Page composition.
-- Layout management.
-- Static asset handling.
-- Server-side capabilities for future integrations.
-- Production builds and deployment.
+- Income calculations.
+- Expense calculations.
+- Cash-flow calculations.
+- Budget calculations.
+- Goal calculations.
+- Progress calculations.
+- Financial health calculations.
+- Financial validation.
 
-The application uses the Next.js App Router.
+---
 
-### React
+## 6.4 Database Layer
 
-React powers the interactive user interface.
+`Dexie.js` provides the application database abstraction.
 
-It is used for:
+The database uses IndexedDB for persistent browser storage.
 
-- Forms.
-- Modals.
-- Dashboard components.
-- Interactive controls.
-- Application state.
-- Reusable UI components.
+---
 
-### TypeScript
+# 7. Application Structure
 
-TypeScript provides static type checking.
+The project follows a structure similar to:
 
-It helps maintain consistency across:
+```text
+src/
+├── app/
+│   ├── (dashboard)/
+│   │   ├── page.tsx
+│   │   ├── transactions/
+│   │   ├── budget/
+│   │   ├── goals/
+│   │   └── settings/
+│   │
+│   └── layout.tsx
+│
+├── components/
+│   ├── dashboard/
+│   ├── transactions/
+│   ├── budget/
+│   ├── goals/
+│   ├── settings/
+│   ├── layout/
+│   └── pwa/
+│
+├── hooks/
+│   ├── use-transactions.ts
+│   ├── use-budget.ts
+│   ├── use-goals.ts
+│   └── use-dashboard-data.ts
+│
+├── lib/
+│   ├── db/
+│   ├── finance/
+│   └── utils/
+│
+└── utils/
+```
 
-- Financial models.
-- Database operations.
-- Form inputs.
+The exact directory structure may evolve as the application grows.
+
+---
+
+# 8. Main Routes
+
+| Route           | Purpose                            |
+| --------------- | ---------------------------------- |
+| `/`             | Main financial dashboard           |
+| `/transactions` | Transaction management             |
+| `/budget`       | Monthly budget management          |
+| `/goals`        | Financial goal management          |
+| `/settings`     | Financial and application settings |
+
+---
+
+# 9. Core Features
+
+Financial OS currently focuses on five major areas:
+
+1. Dashboard
+2. Transactions
+3. Budget
+4. Goals
+5. Settings
+
+Additional infrastructure includes:
+
+- IndexedDB persistence.
+- PWA support.
+- Offline support.
+- Financial calculations.
 - Validation.
-- Application services.
-- Component properties.
-
-The application should avoid unnecessary use of `any` and favor explicit types.
-
-### Tailwind CSS
-
-Tailwind CSS handles application styling.
-
-It provides:
-
-- Responsive layouts.
-- Utility-based styling.
-- Consistent spacing.
-- Typography.
-- Theme configuration.
-- Component-level styling.
-
-The application uses Tailwind CSS v4.
-
-### Lucide React
-
-Lucide React provides the icon system.
-
-Icons are used throughout the interface for navigation, actions, transactions, and financial indicators.
-
-## 3.2 Data storage
-
-### IndexedDB
-
-IndexedDB provides browser-based persistent storage.
-
-Financial OS uses IndexedDB to store financial records locally.
-
-### Dexie.js
-
-Dexie.js provides a structured API for working with IndexedDB.
-
-It handles:
-
-- Database creation.
-- Table definitions.
-- Database migrations.
-- Queries.
-- Insertions.
-- Updates.
-- Deletions.
-- Transactions.
-
-### Dexie React Hooks
-
-`dexie-react-hooks` provides reactive access to database data.
-
-The `useLiveQuery` hook allows React components to update automatically when relevant database records change.
-
-Example:
-
-```tsx
-const transactions = useLiveQuery(
-  () => db.transactions.orderBy("date").reverse().toArray(),
-  [],
-  [],
-);
-```
-
-The application does not need to manually refresh the page after every database update.
-
-## 3.3 Validation
-
-### Zod
-
-Zod validates user input before it reaches database operations.
-
-It is used for:
-
-- Transaction validation.
-- Budget validation.
-- Financial settings validation.
-- Goal validation.
-
-The intended pattern is:
-
-1. Collect input.
-2. Convert input into the appropriate data types.
-3. Validate using Zod.
-4. Display validation errors.
-5. Submit valid data to the database service.
-
-## 3.4 Date handling
-
-The application uses `date-fns` where date manipulation and formatting are required.
-
-Date handling should consistently use ISO-compatible values for transaction storage.
-
-## 3.5 Deployment
-
-### Vercel
-
-Vercel is the intended deployment platform.
-
-Next.js is automatically detected during deployment.
-
-A custom `vercel.json` is not required for a standard Next.js deployment.
+- Responsive UI.
 
 ---
 
-# 4. System Architecture
+# 10. Financial Model
 
-## 4.1 Current architecture
-
-Financial OS currently follows a local-first architecture.
+Financial OS is built around the relationship between:
 
 ```text
-                  FINANCIAL OS
-                       |
-                       |
-                Next.js Application
-                       |
-              React User Interface
-                       |
-              Application Hooks
-                       |
-              Finance Services
-                       |
-                 Dexie.js
-                       |
-                  IndexedDB
-                       |
-       --------------------------------
-       |          |         |         |
-  Transactions  Budgets   Goals   Settings
+Income
+   ↓
+Expenses
+   ↓
+Cash Flow
+   ↓
+Available Balance
 ```
 
-The browser's IndexedDB database is the primary persistent data store.
-
-## 4.2 Architectural layers
-
-### Presentation layer
-
-Responsible for displaying information and collecting user input.
-
-Examples:
-
-- Dashboard.
-- Transactions page.
-- Budget page.
-- Goals page.
-- Settings page.
-- Modals.
-- Forms.
-- Summary cards.
-- Charts.
-
-### Hooks layer
-
-Provides reactive access to financial data.
-
-Examples:
-
-- `useTransactions`
-- `useBudget`
-- `useGoals`
-- `useSettings`
-- `useDashboardData`
-
-Hooks isolate database subscriptions from presentation components.
-
-### Service layer
-
-Contains application-level financial operations.
-
-Examples:
-
-- Recording transactions.
-- Saving budgets.
-- Updating goals.
-- Calculating financial metrics.
-- Formatting currency.
-- Managing settings.
-
-### Database layer
-
-Contains Dexie database definitions and CRUD operations.
-
-The database layer is responsible for persistence and atomic database operations.
-
-### Validation layer
-
-Contains Zod schemas used to validate incoming data.
-
-## 4.3 Data flow
-
-A typical transaction creation workflow follows this sequence:
+and:
 
 ```text
-User submits transaction form
-             |
-             v
-       Form validation
-             |
-             v
-       Zod validation
-             |
-             v
-      Transaction service
-             |
-             v
-        Dexie database
-             |
-             v
-          IndexedDB
-             |
-             v
-       useLiveQuery
-             |
-             v
-      React components
-             |
-             v
-       Updated dashboard
+Budget
+   ↓
+Actual Spending
+   ↓
+Budget Utilization
 ```
 
-## 4.4 State management philosophy
+and:
 
-Financial records are stored in IndexedDB rather than in temporary React state.
+```text
+Goal Target
+   ↓
+Actual Contribution
+   ↓
+Goal Progress
+```
 
-React state is reserved for interface concerns such as:
-
-- Modal visibility.
-- Selected month.
-- Form values.
-- Search input.
-- Filters.
-- Loading states.
-- Validation errors.
-
-The application should not introduce a second persistent source of truth for financial records.
+These concepts should remain separate.
 
 ---
 
-# 5. Application Features
+# 11. Dashboard
 
-## 5.1 Dashboard
+The dashboard is the primary overview of the user's financial position.
 
-The dashboard is the central overview of the user's financial position.
+The dashboard may contain:
 
-It provides a consolidated view of financial activity for a selected month.
-
-### Dashboard components
-
-#### Financial summary
-
-Displays:
-
-- Monthly income.
-- Monthly expenses.
-- Available balance.
+- Month selector.
+- Income summary.
+- Expense summary.
+- Cash flow.
+- Available/calculated balance.
 - Budget utilization.
+- Goal progress.
+- Debt progress.
+- Savings progress.
+- Spending-by-category chart.
+- Monthly cash-flow chart.
+- Recent transactions.
+- Financial health score.
 
-#### Spending by category
+---
 
-Displays the distribution of expenses across categories.
+## 11.1 Month Selector
 
-#### Monthly cash flow
+The dashboard should allow users to select a financial period.
 
-Compares income and expenses across recent months.
-
-#### Budget progress
-
-Compares planned budgets with actual expenditure.
-
-#### Goal progress
-
-Shows progress toward financial goals.
-
-#### Recent transactions
-
-Displays recent income and expense records.
-
-#### Financial health score
-
-Provides an indicative score based on selected financial indicators.
-
-### Dashboard month selector
-
-Users can select a month to inspect historical financial activity.
-
-The selected month affects monthly metrics, including:
+The selected month controls period-specific calculations such as:
 
 - Income.
 - Expenses.
 - Cash flow.
+- Category spending.
 - Budget utilization.
 - Recent transactions.
-- Spending by category.
-
-Cumulative metrics, such as available balance and goal progress, should be clearly distinguished from monthly metrics.
 
 ---
 
-## 5.2 Transaction management
+## 11.2 Income
+
+Income represents recorded income transactions within the selected period.
+
+```text
+Income = Sum of Income Transactions
+```
+
+---
+
+## 11.3 Expenses
+
+Expenses represent recorded expense transactions within the selected period.
+
+```text
+Expenses = Sum of Expense Transactions
+```
+
+---
+
+## 11.4 Cash Flow
+
+Cash flow represents the difference between income and expenses.
+
+```text
+Cash Flow = Income - Expenses
+```
+
+Positive cash flow:
+
+```text
+Income > Expenses
+```
+
+Negative cash flow:
+
+```text
+Expenses > Income
+```
+
+---
+
+## 11.5 Available Balance
+
+The calculated balance depends on whether an opening balance exists.
+
+Without an opening balance:
+
+```text
+Balance =
+Cumulative Income - Cumulative Expenses
+```
+
+With an opening balance:
+
+```text
+Balance =
+Opening Balance
++ Cumulative Income
+- Cumulative Expenses
+```
+
+This is a calculated balance.
+
+It should not be presented as a live bank balance unless banking synchronization has actually been implemented.
+
+---
+
+# 12. Transactions
 
 Transactions represent actual recorded financial activity.
 
-The application supports two transaction types:
+Supported transaction types:
 
 ```ts
-export type TransactionType = "income" | "expense";
+type TransactionType = "income" | "expense";
 ```
 
-### Income
+---
 
-Money received by the user.
+## 12.1 Expense Categories
 
-Examples:
+Current categories include:
 
-- Salary.
-- Freelance payment.
-- Business revenue.
-- Other income.
-
-### Expense
-
-Money leaving the user's available cash position.
-
-Examples:
-
-- Food.
-- Transportation.
-- Data.
-- Family support.
-- Debt repayment.
-- Savings contributions.
-- Investment contributions.
-
-### Expense categories
-
-```ts
-export type ExpenseCategory =
-  | "food"
-  | "transport"
-  | "data"
-  | "family"
-  | "miscellaneous"
-  | "debt"
-  | "savings"
-  | "investment"
-  | "other";
+```text
+food
+transport
+data
+family
+miscellaneous
+debt
+savings
+investment
+other
 ```
 
-### Transaction operations
+---
 
-The transaction management system is intended to support:
+## 12.2 Transaction Structure
 
-- Create transaction.
-- View transaction.
-- Edit transaction.
-- Delete transaction.
-- Filter transactions.
-- Search transactions.
-- View monthly transaction history.
-- Categorize expenses.
-
-### Transaction data model
+A transaction can be represented as:
 
 ```ts
 export interface Transaction {
@@ -562,108 +636,142 @@ export interface Transaction {
 }
 ```
 
-The current goal-contribution work introduces an optional relationship:
+Future versions may introduce fields such as:
 
 ```ts
 goalId?: number;
+accountId?: number;
+externalId?: string;
+source?: "manual" | "bank";
 ```
 
-This links a goal contribution to the corresponding financial goal.
-
-### Transaction integrity
-
-Transactions associated with financial goals must not be edited or deleted independently of their corresponding goal progress.
-
-The goal and transaction changes should occur inside a Dexie transaction.
-
-This prevents inconsistent records when one operation succeeds and another fails.
+These fields should only be considered implemented once they exist in the actual codebase and database schema.
 
 ---
 
-## 5.3 Budget management
+## 12.3 Transaction Validation
 
-Budget management allows users to define how much they intend to spend during a given month.
+Transaction input should validate:
 
-A budget represents a spending plan, not actual expenditure.
+- Transaction type.
+- Amount.
+- Category where required.
+- Description.
+- Date.
 
-### Current budget categories
+Amounts should generally be finite and positive.
 
-```ts
-export interface Budget {
-  id?: number;
-  month: string;
-  food: number;
-  transport: number;
-  data: number;
-  family: number;
-  miscellaneous: number;
-}
-```
+---
 
-### Default budget
+## 12.4 Editing Transactions
 
-The current planning baseline is:
+When editing a transaction, financial totals should be recalculated from the updated record.
 
-| Category       | Planned amount |
-| -------------- | -------------: |
-| Food           |        ₦18,000 |
-| Transport      |        ₦26,000 |
-| Data           |        ₦10,000 |
-| Family support |        ₦23,000 |
-| Miscellaneous  |        ₦15,000 |
-| **Total**      |    **₦92,000** |
+---
 
-These figures are defaults for planning. They must not be interpreted as actual spending.
+## 12.5 Deleting Transactions
 
-### Budget calculations
+Deleting a transaction changes derived financial figures.
 
-For each category:
+For example:
 
 ```text
-Budget Remaining = Planned Budget - Actual Spending
+Delete Expense
+       ↓
+Expenses decrease
+       ↓
+Cash Flow increases
+       ↓
+Balance changes
 ```
 
-Budget utilization:
+Therefore transaction deletion should be treated as a financial mutation rather than merely a UI action.
+
+---
+
+# 13. Budgets
+
+A budget represents a financial plan.
+
+The current default household budget categories are:
+
+| Category      | Planned Amount |
+| ------------- | -------------: |
+| Food          |        ₦18,000 |
+| Transport     |        ₦26,000 |
+| Data          |        ₦10,000 |
+| Family        |        ₦23,000 |
+| Miscellaneous |        ₦15,000 |
+| **Total**     |    **₦92,000** |
+
+These values represent planned allocations.
+
+They are not automatically recorded expenses.
+
+---
+
+## 13.1 Budget Remaining
+
+```text
+Budget Remaining =
+Planned Budget - Actual Spending
+```
+
+---
+
+## 13.2 Budget Utilization
 
 ```text
 Budget Utilization =
-(Actual Spending / Planned Budget) × 100
+Actual Spending / Planned Budget × 100
 ```
 
-### Example
+Example:
 
-| Metric               |  Amount |
-| -------------------- | ------: |
-| Planned food budget  | ₦18,000 |
-| Actual food spending | ₦12,000 |
-| Remaining budget     |  ₦6,000 |
-| Utilization          |  66.67% |
+```text
+Planned Food Budget = ₦18,000
+Actual Food Spending = ₦9,000
+```
 
-### Budget operations
+Therefore:
 
-The budget system supports:
-
-- Creating a monthly budget.
-- Editing a monthly budget.
-- Retrieving a budget by month.
-- Comparing actual expenditure against planned expenditure.
-- Displaying category-level utilization.
-
-Only one budget record should exist per month.
+```text
+Utilization = 50%
+```
 
 ---
 
-## 5.4 Financial goals
+## 13.3 Budget Overspending
 
-Financial goals allow users to define and monitor measurable financial targets.
+If:
 
-### Goal types
-
-```ts
-export type GoalType = "debt" | "savings" | "investment" | "purchase" | "other";
+```text
+Actual Spending > Planned Budget
 ```
 
-### Goal data model
+then the category has exceeded its planned allocation.
+
+The UI should make this clear without altering the recorded transaction.
+
+---
+
+# 14. Financial Goals
+
+Goals allow users to define and track financial objectives.
+
+Supported goal types include:
+
+```text
+debt
+savings
+investment
+purchase
+other
+```
+
+---
+
+## 14.1 Goal Structure
 
 ```ts
 export interface FinancialGoal {
@@ -678,105 +786,83 @@ export interface FinancialGoal {
 }
 ```
 
-### Goal properties
+---
 
-| Property       | Description               |
-| -------------- | ------------------------- |
-| Name           | Goal title                |
-| Type           | Goal classification       |
-| Target amount  | Desired financial amount  |
-| Current amount | Actual progress           |
-| Deadline       | Optional completion date  |
-| Created date   | Date the goal was created |
-| Updated date   | Most recent modification  |
-
-### Goal calculations
-
-Goal progress:
+## 14.2 Goal Progress
 
 ```text
 Goal Progress =
-(Current Amount / Target Amount) × 100
+Current Amount / Target Amount × 100
 ```
 
-Remaining amount:
-
-```text
-Goal Remaining =
-Maximum(Target Amount - Current Amount, 0)
-```
-
-### Goal contributions
-
-When a user contributes to a goal:
-
-1. Validate the contribution amount.
-2. Retrieve the goal.
-3. Calculate the remaining target.
-4. Ensure the contribution does not exceed the remaining target.
-5. Update the goal's current amount.
-6. Create the corresponding transaction.
-7. Commit both changes atomically.
-
-Conceptually:
-
-```text
-Goal contribution
-        |
-        v
-Update goal progress
-        |
-        v
-Create financial transaction
-        |
-        v
-Commit both operations
-```
-
-### Debt goal interpretation
-
-For debt goals:
-
-- `targetAmount` represents the original repayment target.
-- `currentAmount` represents the amount repaid.
-- Remaining debt is calculated as:
-
-```text
-Outstanding Debt =
-Target Amount - Amount Repaid
-```
-
-The application must not interpret `currentAmount` as outstanding debt.
-
-### Savings goal interpretation
-
-For savings goals:
-
-- `targetAmount` represents the desired savings target.
-- `currentAmount` represents the amount actually accumulated toward that target.
-
-The application should not automatically mark planned savings allocations as actual savings.
-
-### Important accounting limitation
-
-The current MVP records savings and investment contributions as expense transactions to reflect money leaving available spending cash.
-
-A future account-based model should distinguish:
-
-- Expenses: money consumed.
-- Transfers: money moved between accounts.
-- Investments: money moved into investment assets.
-- Debt repayments: liabilities reduced.
-
-This distinction is necessary for accurate net-worth calculations.
+Display progress should normally be capped at 100%.
 
 ---
 
-## 5.5 Financial settings
+## 14.3 Goal Remaining
 
-Financial settings provide baseline values used by the application.
+```text
+Goal Remaining =
+Target Amount - Current Amount
+```
 
-### Data model
+---
+
+## 14.4 Debt Goals
+
+For a debt goal:
+
+```text
+Target Amount =
+Original repayment target
+```
+
+```text
+Current Amount =
+Actual amount repaid
+```
+
+```text
+Outstanding =
+Target Amount - Current Amount
+```
+
+Historical debt amounts should not automatically be assumed to represent current outstanding debt.
+
+---
+
+## 14.5 Savings Goals
+
+For savings goals:
+
+```text
+Target Amount =
+Desired savings amount
+```
+
+```text
+Current Amount =
+Actual accumulated contribution
+```
+
+A planned savings allocation should not automatically increase `currentAmount`.
+
+---
+
+# 15. Settings
+
+Financial settings provide application-level assumptions and preferences.
+
+Possible settings include:
+
+```text
+Monthly Income
+Tithe Percentage
+Minimum Balance
+Opening Balance
+```
+
+Example:
 
 ```ts
 export interface FinancialSettings {
@@ -784,269 +870,234 @@ export interface FinancialSettings {
   monthlyIncome: number;
   tithePercentage: number;
   minimumBalance: number;
-  openingBalance: number;
+  openingBalance?: number;
 }
 ```
 
-### Settings properties
-
-| Setting          | Purpose                       |
-| ---------------- | ----------------------------- |
-| Monthly income   | Expected income for planning  |
-| Tithe percentage | Percentage used for planning  |
-| Minimum balance  | Desired minimum cash buffer   |
-| Opening balance  | Actual starting cash position |
-
-### Opening balance
-
-Opening balance represents money the user already had when they started using Financial OS.
-
-It is not a new income transaction.
-
-For example:
-
-```text
-Opening balance: ₦50,000
-Recorded income: ₦150,000
-Recorded expenses: ₦92,000
---------------------------------
-Available balance: ₦108,000
-```
-
-### Monthly income
-
-The configured monthly income is a planning/reference value.
-
-It must not be automatically added to the actual financial balance.
-
-Only recorded income transactions affect the balance calculation.
-
-### Minimum balance
-
-The minimum balance represents the user's desired safety threshold.
-
-It is used by the financial health calculation to evaluate balance safety.
+Settings should not overwrite historical transactions.
 
 ---
 
-# 6. Financial Calculation Engine
+# 16. Financial Calculations
 
-The calculation engine is responsible for deriving financial metrics from stored records.
+Financial calculations are centralized to make the application consistent.
 
-Calculations should be implemented in reusable functions rather than duplicated across UI components.
-
-## 6.1 Total income
-
-```ts
-export function calculateIncome(transactions: Transaction[]): number {
-  return transactions
-    .filter((transaction) => transaction.type === "income")
-    .reduce((total, transaction) => total + transaction.amount, 0);
-}
-```
-
-## 6.2 Total expenses
-
-```ts
-export function calculateExpenses(transactions: Transaction[]): number {
-  return transactions
-    .filter((transaction) => transaction.type === "expense")
-    .reduce((total, transaction) => total + transaction.amount, 0);
-}
-```
-
-## 6.3 Cash flow
+Core calculations include:
 
 ```text
-Cash Flow = Income - Expenses
+calculateIncome()
+calculateExpenses()
+calculateCategoryTotal()
+calculateAvailableBalance()
+calculateProgress()
+calculateTotalBudget()
+calculateBudgetRemaining()
+calculateGoalRemaining()
 ```
 
-Positive cash flow means recorded income exceeds recorded expenses.
+---
 
-Negative cash flow means recorded expenses exceed recorded income.
+## 16.1 Total Income
 
-## 6.4 Available balance
+```text
+Total Income =
+Σ income transactions
+```
 
-The current balance model is:
+---
+
+## 16.2 Total Expenses
+
+```text
+Total Expenses =
+Σ expense transactions
+```
+
+---
+
+## 16.3 Cash Flow
+
+```text
+Cash Flow =
+Income - Expenses
+```
+
+---
+
+## 16.4 Available Balance
+
+Without an opening balance:
+
+```text
+Available Balance =
+Income - Expenses
+```
+
+For cumulative calculations:
 
 ```text
 Available Balance =
 Opening Balance
-+ Recorded Income
-- Recorded Expenses
++ Cumulative Income
+- Cumulative Expenses
 ```
 
-This represents the calculated balance based on the financial records maintained in Financial OS.
+---
 
-It is not necessarily the user's actual bank balance.
-
-## 6.5 Category spending
+## 16.5 Category Spending
 
 ```text
 Category Spending =
-Sum of expenses assigned to a category
+Sum of expenses belonging to the category
 ```
 
-This calculation supports spending analysis and budget comparison.
+---
 
-## 6.6 Total budget
+## 16.6 Total Budget
 
 ```text
 Total Budget =
 Food
 + Transport
 + Data
-+ Family Support
++ Family
 + Miscellaneous
 ```
 
-## 6.7 Budget remaining
+---
+
+## 16.7 Budget Remaining
 
 ```text
 Budget Remaining =
 Total Budget - Actual Budgeted Spending
 ```
 
-## 6.8 Goal progress
+---
+
+## 16.8 Goal Progress
 
 ```text
 Goal Progress =
-(Current Amount / Target Amount) × 100
+Current Amount / Target Amount × 100
 ```
-
-The result should be capped at 100% for progress visualization.
-
-## 6.9 Financial health score
-
-The financial health score is an indicative personal tracking metric.
-
-It is not a credit score, regulated financial assessment, or professional financial rating.
-
-The proposed factors are:
-
-| Factor                  |   Weight |
-| ----------------------- | -------: |
-| Cash flow               |      20% |
-| Balance safety          |      15% |
-| Budget control          |      25% |
-| Savings progress        |      20% |
-| Debt repayment progress |      20% |
-| **Total**               | **100%** |
-
-### Cash flow score
-
-Measures the proportion of income remaining after expenses.
-
-```text
-Cash Flow Score =
-(Cash Flow / Income) × 100
-```
-
-The score is clamped between 0 and 100.
-
-If there is no recorded income, the factor receives zero.
-
-### Balance safety score
-
-Compares available balance with the configured minimum balance.
-
-```text
-Balance Safety Score =
-(Available Balance / Minimum Balance) × 100
-```
-
-The result is clamped between 0 and 100.
-
-If the minimum balance is zero, the current proposed logic treats a non-negative available balance as fully safe.
-
-### Budget control score
-
-The proposed scoring model rewards staying within budget and gradually penalizes overspending.
-
-| Budget utilization |               Score |
-| ------------------ | ------------------: |
-| 80% or less        |                 100 |
-| 90%                |                  85 |
-| 100%               |                  70 |
-| 110%               |                  50 |
-| 120%               |                  30 |
-| Above 120%         | Progressively lower |
-
-### Savings progress score
-
-Measures the percentage of savings goal targets achieved.
-
-### Debt repayment score
-
-Measures the percentage of debt repayment targets achieved.
-
-### Missing data
-
-When a factor is not applicable, such as when no budget or savings goal exists, its weight should be excluded and the remaining weights normalized.
-
-The application should communicate that the score is based on available recorded information.
 
 ---
 
-# 7. Database Design
+## 16.9 Goal Remaining
 
-## 7.1 Database name
+```text
+Goal Remaining =
+Target Amount - Current Amount
+```
+
+---
+
+# 17. Financial Health Score
+
+Financial OS may provide a financial health score to summarize selected financial indicators.
+
+This is an **application-specific indicator**.
+
+It is not:
+
+- A credit score.
+- A bank score.
+- A professional financial rating.
+- A guarantee of financial wellbeing.
+
+Potential components include:
+
+- Cash-flow strength.
+- Budget control.
+- Savings progress.
+- Debt repayment progress.
+- Balance safety.
+
+---
+
+## 17.1 Score Design
+
+A scoring model should:
+
+1. Use documented weights.
+2. Normalize component scores.
+3. Avoid allowing a single metric to dominate without justification.
+4. Handle missing data explicitly.
+5. Clamp the final score to the expected range.
+
+For example:
+
+```text
+Minimum Score = 0
+Maximum Score = 100
+```
+
+---
+
+## 17.2 Missing Data
+
+Missing financial data should not automatically be interpreted as failure.
+
+If a component cannot be meaningfully calculated, the implementation should follow a documented missing-data policy.
+
+---
+
+# 18. Database
+
+Financial OS uses Dexie.js over IndexedDB.
+
+Database name:
 
 ```text
 financial-os
 ```
 
-## 7.2 Current tables
+Current tables:
 
-| Table        | Responsibility                        |
-| ------------ | ------------------------------------- |
-| transactions | Stores income and expense records     |
-| budgets      | Stores monthly spending plans         |
-| goals        | Stores financial targets and progress |
-| settings     | Stores financial configuration        |
-
-## 7.3 Transaction table
-
-Suggested Dexie schema:
-
-```ts
-transactions: "++id, type, category, date, createdAt";
+```text
+transactions
+budgets
+goals
+settings
 ```
 
-If the goal relationship has been implemented:
+---
 
-```ts
-transactions: "++id, type, category, date, createdAt, goalId";
-```
+## 18.1 Transactions Table
 
-## 7.4 Budget table
+Stores recorded financial activity.
 
-```ts
-budgets: "++id, month";
-```
+---
 
-## 7.5 Goals table
+## 18.2 Budgets Table
 
-```ts
-goals: "++id, type, name, createdAt";
-```
+Stores monthly planned spending.
 
-## 7.6 Settings table
+---
 
-```ts
-settings: "++id";
-```
+## 18.3 Goals Table
 
-The application should maintain one settings record.
+Stores financial goals and their progress.
 
-## 7.7 Database migrations
+---
 
-Dexie database changes should use explicit version increments.
+## 18.4 Settings Table
+
+Stores financial configuration and application settings.
+
+---
+
+## 18.5 Database Migrations
+
+Dexie schema changes should use versioned migrations.
+
+Never reuse an already-deployed database version for a different migration.
 
 For example:
 
 ```ts
-this.version(1).stores({
+this.version(2).stores({
   transactions: "++id, type, category, date, createdAt",
   budgets: "++id, month",
   goals: "++id, type, name, createdAt",
@@ -1054,398 +1105,229 @@ this.version(1).stores({
 });
 ```
 
-A later schema version can add indexes:
-
-```ts
-this.version(2).stores({
-  transactions: "++id, type, category, date, createdAt, goalId",
-  budgets: "++id, month",
-  goals: "++id, type, name, createdAt",
-  settings: "++id",
-});
-```
-
-Do not reuse an existing version number. Merge new schema changes into the appropriate next migration.
-
-## 7.8 Database integrity
-
-Important database rules:
-
-- Use primary keys for persisted records.
-- Avoid duplicate monthly budgets.
-- Maintain a single settings record.
-- Validate amounts before writing.
-- Use atomic transactions for related database operations.
-- Preserve historical transaction records.
-- Avoid silently creating fabricated financial activity.
-- Keep goal progress synchronized with linked contributions.
+If version 2 already exists, a later migration should be used.
 
 ---
 
-# 8. Project Structure
+# 19. Data Integrity
 
-The following represents the intended organization of the current application. Individual files may be added as implementation progresses.
+Financial data requires stronger integrity guarantees than ordinary UI state.
+
+---
+
+## 19.1 Positive Amounts
+
+Financial amounts should normally be greater than zero.
+
+---
+
+## 19.2 Valid Financial Records
+
+Required fields should be validated before persistence.
+
+---
+
+## 19.3 Related Mutations
+
+Operations affecting multiple financial records should use database transactions where appropriate.
+
+For example:
 
 ```text
-financial-os/
-│
-├── public/
-│   ├── icons/
-│   │   ├── icon-192.png
-│   │   ├── icon-512.png
-│   │   ├── icon-maskable-192.png
-│   │   └── icon-maskable-512.png
-│   │
-│   ├── offline.html
-│   └── sw.js
-│
-├── src/
-│   │
-│   ├── app/
-│   │   ├── (dashboard)/
-│   │   │   ├── layout.tsx
-│   │   │   ├── page.tsx
-│   │   │   │
-│   │   │   ├── transactions/
-│   │   │   │   └── page.tsx
-│   │   │   │
-│   │   │   ├── budget/
-│   │   │   │   └── page.tsx
-│   │   │   │
-│   │   │   ├── goals/
-│   │   │   │   └── page.tsx
-│   │   │   │
-│   │   │   └── settings/
-│   │   │       └── page.tsx
-│   │   │
-│   │   ├── api/
-│   │   │   └── (future server endpoints)
-│   │   │
-│   │   ├── favicon.ico
-│   │   ├── globals.css
-│   │   ├── layout.tsx
-│   │   └── manifest.ts
-│   │
-│   ├── components/
-│   │   ├── dashboard/
-│   │   │   ├── FinancialSummary.tsx
-│   │   │   ├── SpendingByCategory.tsx
-│   │   │   ├── MonthlyCashFlow.tsx
-│   │   │   ├── BudgetProgress.tsx
-│   │   │   ├── GoalProgress.tsx
-│   │   │   ├── FinancialHealthScore.tsx
-│   │   │   └── DashboardRecentTransactions.tsx
-│   │   │
-│   │   ├── modals/
-│   │   │   ├── TransactionModal.tsx
-│   │   │   └── GoalContributionModal.tsx
-│   │   │
-│   │   ├── layout/
-│   │   ├── transactions/
-│   │   ├── budget/
-│   │   ├── goals/
-│   │   └── pwa/
-│   │       └── ServiceWorkerRegistration.tsx
-│   │
-│   ├── hooks/
-│   │   ├── use-transactions.ts
-│   │   ├── use-budget.ts
-│   │   ├── use-goals.ts
-│   │   ├── use-settings.ts
-│   │   └── use-dashboard-data.ts
-│   │
-│   ├── lib/
-│   │   ├── db.ts
-│   │   │
-│   │   ├── db/
-│   │   │   ├── types/
-│   │   │   │   └── finance.ts
-│   │   │   │
-│   │   │   ├── transactions.ts
-│   │   │   ├── budgets.ts
-│   │   │   ├── goals.ts
-│   │   │   └── settings.ts
-│   │   │
-│   │   ├── finance/
-│   │   │   ├── calculations.ts
-│   │   │   ├── currency.ts
-│   │   │   ├── month.ts
-│   │   │   ├── default-budget.ts
-│   │   │   └── default-settings.ts
-│   │   │
-│   │   └── validation/
-│   │       ├── transaction.ts
-│   │       ├── budget.ts
-│   │       ├── goal.ts
-│   │       └── settings.ts
-│   │
-│   └── utils/
-│       └── index.ts
-│
-├── package.json
-├── tsconfig.json
-├── next.config.ts
-├── postcss.config.mjs
-└── README.md
+Goal Contribution
+      ↓
+Update Goal
+      +
+Create Related Transaction
 ```
 
-This is an architectural reference, not a claim that every listed file already exists.
+These operations should not leave the database in a partially updated state.
 
 ---
 
-# 9. User Interface and Navigation
+## 19.4 Goal-Linked Transactions
 
-The primary application navigation consists of:
+A future goal contribution system may associate a transaction with a goal:
 
-| Route           | Purpose                   |
-| --------------- | ------------------------- |
-| `/`             | Financial dashboard       |
-| `/transactions` | Transaction management    |
-| `/budget`       | Monthly budget management |
-| `/goals`        | Financial goal management |
-| `/settings`     | Financial configuration   |
-
-## 9.1 Dashboard layout
-
-The dashboard should provide:
-
-- A clear page heading.
-- Month selection.
-- An action to add transactions.
-- Summary cards.
-- Financial charts.
-- Budget progress.
-- Goal progress.
-- Health score.
-- Recent transaction activity.
-
-## 9.2 Responsive design
-
-The application should work across:
-
-- Desktop computers.
-- Tablets.
-- Mobile phones.
-
-Important interface considerations include:
-
-- Responsive navigation.
-- Touch-friendly buttons.
-- Readable financial figures.
-- Responsive chart layouts.
-- Mobile-friendly forms.
-- Accessible modal interactions.
-
-## 9.3 Design system
-
-The application's primary brand color is:
-
-```css
---primary: #6424a7;
+```ts
+goalId?: number;
 ```
 
-The UI should use consistent semantic tokens for:
-
-- Background.
-- Foreground.
-- Primary.
-- Secondary.
-- Muted.
-- Border.
-- Input.
-- Ring.
-- Card.
-- Destructive states.
-
-Financial indicators may use semantic colors:
-
-- Green: positive income or progress.
-- Red: expenses, overspending, or warnings.
-- Amber: caution.
-- Neutral: ordinary information.
+If implemented, creating, editing, or deleting the related transaction must keep goal progress synchronized.
 
 ---
 
-# 10. Progressive Web Application (PWA)
+# 20. Security and Privacy
 
-Financial OS is designed to support installation as a Progressive Web App.
+Financial OS is designed as a local-first application.
 
-This makes it possible to access the application from a supported browser as an installed application.
+Financial records currently reside in the user's browser.
 
-## 10.1 Web app manifest
+---
 
-The manifest defines:
+## 20.1 No Bank Passwords
+
+Financial OS should never require users to give the application their bank password.
+
+---
+
+## 20.2 No Client-Side Secrets
+
+Sensitive server credentials must never be exposed through:
+
+```text
+NEXT_PUBLIC_*
+```
+
+environment variables.
+
+---
+
+## 20.3 Input Validation
+
+User-controlled input should be validated with appropriate schemas.
+
+Zod is used for validation where appropriate.
+
+---
+
+## 20.4 XSS Protection
+
+User-entered descriptions and other text should be rendered through React's normal escaping mechanisms.
+
+Unsafe HTML rendering should be avoided unless absolutely necessary.
+
+---
+
+## 20.5 IndexedDB Security
+
+IndexedDB provides persistence but should not be treated as a secure encrypted vault.
+
+Security of the device and browser environment remains important.
+
+---
+
+# 21. Progressive Web App
+
+Financial OS is designed to operate as a Progressive Web App.
+
+PWA infrastructure includes:
+
+- Web manifest.
+- Service worker.
+- Offline page.
+- Application icons.
+- Production service-worker registration.
+
+---
+
+## 21.1 Manifest
+
+The manifest should provide:
 
 - Application name.
 - Short name.
-- Description.
 - Start URL.
 - Display mode.
 - Theme color.
 - Background color.
 - Application icons.
 
-The manifest is provided through:
+---
+
+## 21.2 Service Worker
+
+The service worker provides caching and offline support.
+
+Example cache version:
 
 ```text
-src/app/manifest.ts
+financial-os-v2
 ```
 
-## 10.2 Service worker
-
-The service worker is located at:
-
-```text
-public/sw.js
-```
-
-Its responsibilities include:
-
-- Pre-caching essential assets.
-- Managing cache versions.
-- Providing an offline fallback.
-- Serving eligible cached assets.
-- Removing outdated caches.
-
-## 10.3 Offline behavior
-
-The current offline strategy is basic.
-
-It should not be interpreted as complete offline support for every route or operation.
-
-A more complete implementation should verify:
-
-- Previously visited routes.
-- Static assets.
-- Offline transaction creation.
-- Offline edits and deletions.
-- Database persistence.
-- Cache updates.
-- Reconnection behavior.
-
-IndexedDB already allows local data access without a network connection, but application assets and routes must also be available offline.
-
-## 10.4 Installation
-
-On supported browsers, users should be able to install Financial OS through the browser's installation option.
-
-The installed application should open in standalone display mode where supported.
+The cache version should be changed when cached assets need invalidation.
 
 ---
 
-# 11. Security and Data Privacy
+## 21.3 Icons
 
-Financial information requires careful handling.
+Recommended icons include:
 
-## 11.1 Local data storage
+```text
+192 × 192
+512 × 512
+```
 
-The current application stores financial information in browser IndexedDB.
-
-This means data is associated with the browser profile and device.
-
-It does not automatically synchronize across devices.
-
-## 11.2 Device security
-
-Users should:
-
-- Protect their device with a secure screen lock.
-- Avoid sharing browser profiles.
-- Keep their operating system and browser updated.
-- Avoid using untrusted devices for sensitive financial information.
-- Maintain backups where possible.
-
-## 11.3 Application security
-
-Recommended security measures include:
-
-- Validate all user input.
-- Avoid exposing secrets in client-side code.
-- Use HTTPS in production.
-- Keep dependencies updated.
-- Apply appropriate security headers.
-- Avoid logging sensitive financial data.
-- Handle database errors safely.
-- Restrict future server endpoints to authorized users.
-
-## 11.4 Data privacy limitations
-
-The current local-first application does not provide:
-
-- User authentication.
-- Server-side encrypted backup.
-- Cross-device synchronization.
-- Remote account recovery.
-- Centralized user data management.
-
-These capabilities require additional architecture.
+Maskable icons may also be provided.
 
 ---
 
-# 12. Banking API Integration — Future Feature
+# 22. Offline Capability
 
-> **Status: Not implemented.**
->
-> Financial OS has not yet connected to any bank, open banking provider, or financial institution.
+The local-first architecture allows many core operations to function without internet access.
 
-Banking integration is a planned extension of the application.
+Potential offline functionality includes:
 
-## 12.1 Objective
+- Viewing transactions.
+- Creating transactions.
+- Editing transactions.
+- Deleting transactions.
+- Viewing budgets.
+- Updating budgets.
+- Viewing goals.
+- Updating goals.
+- Viewing dashboard calculations.
 
-Allow users to connect supported financial accounts and import bank transactions into Financial OS.
+Network-dependent features, such as future banking synchronization, will require connectivity.
+
+---
+
+# 23. Banking Integration
+
+> **Status: Not implemented**
+
+Banking/Open Banking integration is a future feature.
+
+The current Financial OS does not connect to bank accounts.
+
+---
+
+## 23.1 Proposed Architecture
+
+```text
+Browser
+   ↓
+Next.js Server/API
+   ↓
+Banking Integration Service
+   ↓
+Open Banking Provider
+   ↓
+Bank
+```
+
+The browser should not directly manage provider secrets.
+
+---
+
+## 23.2 Future Capabilities
 
 Potential capabilities include:
 
-- Connecting bank accounts.
-- Retrieving account details.
-- Retrieving bank balances.
-- Importing transactions.
-- Synchronizing transaction history.
-- Detecting duplicate transactions.
+- Account linking.
+- Account balances.
+- Transaction synchronization.
+- Automatic transaction categorization.
+- Duplicate prevention.
 - Reconciliation.
-- Disconnecting accounts.
-- Managing consent.
+- Sync status.
+- Account disconnection.
 
-## 12.2 Proposed architecture
+---
 
-```text
-                Financial OS
-                     |
-                React UI
-                     |
-              Next.js Server
-                     |
-             Banking Service
-                     |
-            Open Banking Provider
-                     |
-                    Bank
-```
+## 23.3 Future Financial Account
 
-The server should communicate with the banking provider.
-
-Bank secret keys and provider access tokens must never be exposed to client-side JavaScript.
-
-## 12.3 Potential provider
-
-Mono is a provider worth evaluating for Nigerian account connectivity.
-
-Provider selection should be based on:
-
-- Supported Nigerian financial institutions.
-- Transaction history availability.
-- Balance availability.
-- Consent management.
-- API reliability.
-- Pricing.
-- Sandbox availability.
-- Webhook support.
-- Security requirements.
-- Regulatory and contractual requirements.
-
-Provider capabilities must be verified against current documentation before implementation.
-
-## 12.4 Proposed financial account model
+A possible future model:
 
 ```ts
 export interface FinancialAccount {
@@ -1464,617 +1346,505 @@ export interface FinancialAccount {
 }
 ```
 
-## 12.5 Proposed transaction extensions
+This is a proposed model and is not currently part of the implemented database.
+
+---
+
+## 23.4 Future Transaction Metadata
+
+Future banking synchronization may introduce:
 
 ```ts
-export interface BankTransactionMetadata {
-  accountId?: number;
-  externalId?: string;
-  source?: "manual" | "bank";
-}
+accountId?: number;
+externalId?: string;
+source?: "manual" | "bank";
 ```
 
-These fields will allow the application to identify the source of a transaction and prevent duplicate imports.
+---
 
-The final model should be designed carefully before the banking integration is implemented.
+## 23.5 Duplicate Prevention
 
-## 12.6 Proposed synchronization workflow
+Bank synchronization must be idempotent.
 
-```text
-Connect bank account
-        |
-        v
-User grants consent
-        |
-        v
-Provider establishes connection
-        |
-        v
-Server retrieves account data
-        |
-        v
-Normalize bank transactions
-        |
-        v
-Check external transaction IDs
-        |
-        v
-Detect duplicates
-        |
-        v
-Import new transactions
-        |
-        v
-Refresh dashboard
-```
+Running synchronization multiple times must not create duplicate transactions.
 
-## 12.7 Banking security requirements
+External transaction identifiers should be used where supported.
 
-Before production integration:
+---
 
-- Keep provider secret keys server-side.
-- Encrypt sensitive access tokens at rest.
-- Use HTTPS.
+## 23.6 Security Requirements
+
+Future banking functionality must:
+
+- Keep provider secrets server-side.
+- Never store bank passwords.
+- Protect access tokens.
 - Verify webhook signatures.
-- Validate all incoming provider data.
-- Implement consent revocation.
-- Avoid storing online banking passwords.
-- Implement appropriate access controls.
-- Define retention and deletion policies.
-- Review applicable Nigerian regulatory requirements.
+- Track external transaction IDs.
+- Support account disconnection.
+- Respect user consent.
+- Provide clear synchronization status.
 
-## 12.8 Bank reconciliation
+---
 
-The future application should distinguish between:
+# 24. Error Handling
 
-**Bank balance:** Balance reported by the financial institution.
+Errors should be:
 
-**Financial OS calculated balance:** Balance derived from the user's opening balance and recorded transactions.
+- Predictable.
+- User-friendly.
+- Actionable.
+- Logged appropriately where applicable.
 
-The difference can be displayed as a reconciliation figure.
+The application should avoid exposing internal implementation details to users.
+
+---
+
+## 24.1 Form Errors
+
+Form validation should identify the affected field.
+
+Examples:
 
 ```text
-Bank balance
-      -
-Financial OS calculated balance
-      =
-Reconciliation difference
+Amount is required.
+Amount must be greater than zero.
+Date is required.
 ```
 
-A discrepancy may indicate missing, duplicated, pending, or incorrectly recorded transactions.
+---
+
+## 24.2 Database Errors
+
+Database failures should provide a safe user-facing message.
+
+The UI should not expose raw IndexedDB/Dexie stack traces.
 
 ---
 
-# 13. Financial Data and Accounting Rules
+## 24.3 Empty States
 
-The following rules are important for preserving financial accuracy.
+Empty states should explain what the user can do next.
 
-## 13.1 Never treat planned income as actual income
+Example:
 
-A monthly income setting is a reference value.
+```text
+No transactions yet.
 
-It must not automatically create income transactions.
-
-## 13.2 Never treat a budget as actual expenditure
-
-Budget allocations represent intended spending.
-
-Only expense transactions represent recorded spending.
-
-## 13.3 Never treat a goal target as actual progress
-
-A goal's target amount represents the desired result.
-
-Only actual contributions or repayments should increase current progress.
-
-## 13.4 Opening balance is not income
-
-Opening balance represents the user's starting financial position.
-
-It must not be added to the income transaction total.
-
-## 13.5 Goal contributions must remain synchronized
-
-Goal progress and associated transactions should be updated atomically.
-
-## 13.6 Historical records should remain accurate
-
-Editing or deleting transactions must update all related financial records.
-
-## 13.7 Avoid fabricated financial records
-
-Default settings and budget templates must never create false transaction history or artificial goal progress.
-
-## 13.8 Prevent duplicate transactions
-
-Future bank imports must use stable provider transaction identifiers and idempotent synchronization.
+Add your first income or expense to start tracking your finances.
+```
 
 ---
 
-# 14. Error Handling
+# 25. Performance
 
-The application should handle errors consistently.
+Financial OS should remain responsive as transaction history grows.
 
-Potential errors include:
+Important strategies include:
 
-- Invalid form input.
-- Invalid financial amounts.
-- Missing database records.
-- Duplicate monthly budgets.
-- Missing goal records.
-- Goal contribution exceeding the target.
-- Database transaction failure.
-- IndexedDB unavailable.
-- Storage quota exceeded.
-- Service worker registration failure.
-- Banking provider failure (future).
-- Network interruption (future).
-
-User-facing errors should be understandable and actionable.
-
-Technical details should be logged appropriately without exposing sensitive financial information.
+- Query only required data.
+- Avoid unnecessary database reads.
+- Use reactive queries where appropriate.
+- Keep calculations deterministic.
+- Memoize expensive derived calculations when justified.
+- Avoid unnecessary component re-renders.
+- Avoid duplicating derived financial values in storage.
 
 ---
 
-# 15. Performance and Maintainability
+# 26. Accessibility
 
-## 15.1 Database queries
+The application should support accessible interaction across desktop and mobile.
 
-Use indexed Dexie queries where appropriate.
+Important areas include:
 
-Avoid repeatedly loading and filtering large datasets in unrelated components.
+- Keyboard navigation.
+- Visible focus states.
+- Proper labels.
+- Accessible dialogs.
+- Sufficient contrast.
+- Semantic HTML.
+- Screen-reader-friendly controls.
+- Touch-friendly interactive elements.
 
-## 15.2 Reactive subscriptions
-
-Use `useLiveQuery` for database-backed UI.
-
-Keep subscriptions focused so that unrelated database changes do not cause unnecessary work.
-
-## 15.3 Reusable calculations
-
-Financial calculations should live in reusable utility modules.
-
-UI components should display derived values rather than implement their own competing calculation logic.
-
-## 15.4 Type safety
-
-Maintain strong TypeScript types across the application.
-
-Avoid:
-
-- Unnecessary `any`.
-- Unsafe type assertions.
-- Duplicated interfaces.
-- Inconsistent amount types.
-- Unvalidated database writes.
-
-## 15.5 Component responsibilities
-
-Components should have clear responsibilities.
-
-For example:
-
-- A transaction modal handles transaction input.
-- A transaction service handles transaction operations.
-- A calculation module derives financial metrics.
-- A dashboard component presents the resulting metrics.
+Accessibility should be considered during feature development rather than treated only as a final step.
 
 ---
 
-# 16. Testing Strategy
+# 27. Testing Strategy
 
-Financial calculations require particular attention because incorrect calculations can mislead users.
+Testing should focus heavily on financial correctness.
 
-## 16.1 Unit tests
+---
 
-Recommended tests for:
-
-### Calculations
-
-- Income calculation.
-- Expense calculation.
-- Cash flow.
-- Available balance.
-- Category totals.
-- Budget remaining.
-- Budget utilization.
-- Goal progress.
-- Debt remaining.
-- Financial health score.
-
-### Validation
-
-- Positive transaction amounts.
-- Invalid negative amounts.
-- Required expense categories.
-- Valid budget values.
-- Valid goal targets.
-- Valid settings percentages.
-
-## 16.2 Database tests
+## 27.1 Unit Tests
 
 Test:
 
-- Creating transactions.
-- Updating transactions.
-- Deleting transactions.
-- Creating budgets.
-- Updating budgets.
-- Preventing duplicate monthly budgets.
-- Creating goals.
-- Recording contributions.
-- Reversing goal contributions.
-- Updating settings.
-- Database migrations.
-
-## 16.3 Integration tests
-
-Verify that:
-
-1. A transaction is recorded.
-2. IndexedDB is updated.
-3. Reactive hooks receive the change.
-4. Dashboard calculations update.
-5. Financial summaries display the correct figures.
-
-For goal contributions, verify that the goal and transaction remain synchronized after both successful and failed operations.
-
-## 16.4 End-to-end tests
-
-Recommended workflows:
-
-- Create an income transaction.
-- Create an expense transaction.
-- Edit a transaction.
-- Delete a transaction.
-- Create a monthly budget.
-- Compare planned and actual spending.
-- Create a savings goal.
-- Contribute to a goal.
-- Edit or delete a linked contribution.
-- Update financial settings.
-- Verify available balance.
-- Navigate between dashboard sections.
-
-## 16.5 PWA tests
-
-Verify:
-
-- Manifest validity.
-- Icon availability.
-- Installation behavior.
-- Service worker registration.
-- Cache version upgrades.
-- Offline fallback.
-- Offline database operations.
+- Income calculations.
+- Expense calculations.
+- Cash flow.
+- Budget calculations.
+- Goal calculations.
+- Progress calculations.
+- Health score calculations.
+- Date/month utilities.
 
 ---
 
-# 17. Deployment and Environment Configuration
+## 27.2 Database Tests
 
-## 17.1 Local development
+Test:
 
-Install dependencies:
+- Transaction creation.
+- Transaction updates.
+- Transaction deletion.
+- Budget persistence.
+- Goal persistence.
+- Settings persistence.
+- Database migrations.
 
-```bash
-npm install
+---
+
+## 27.3 UI Tests
+
+Test:
+
+- Transaction forms.
+- Budget forms.
+- Goal forms.
+- Dashboard states.
+- Empty states.
+- Error states.
+- Mobile layouts.
+- Navigation.
+
+---
+
+## 27.4 Regression Tests
+
+Any change to a financial calculation should include regression coverage where appropriate.
+
+Financial formulas should not silently change because of unrelated UI changes.
+
+---
+
+# 28. Deployment
+
+Financial OS is a standard Next.js application.
+
+A normal Vercel deployment does not require a `vercel.json` file unless custom Vercel configuration is necessary.
+
+Typical deployment:
+
+```text
+Git Repository
+      ↓
+Vercel
+      ↓
+Install Dependencies
+      ↓
+Next.js Build
+      ↓
+Production Deployment
 ```
 
-Start the development server:
+---
 
-```bash
-npm run dev
-```
+## 28.1 Production Build
 
-Create a production build:
+Before deployment:
 
 ```bash
 npm run build
 ```
 
-Start the production server:
-
-```bash
-npm run start
-```
-
-Run linting:
-
-```bash
-npm run lint
-```
-
-## 17.2 Deployment to Vercel
-
-Recommended process:
-
-1. Push the application to GitHub.
-2. Import the repository into Vercel.
-3. Allow Vercel to detect Next.js.
-4. Configure environment variables if required.
-5. Deploy.
-6. Verify the production application.
-7. Verify the manifest and service worker.
-8. Test installation on a supported device.
-
-A standard Next.js deployment does not require a custom `vercel.json`.
-
-## 17.3 Environment variables
-
-The current local-only application does not require banking API credentials.
-
-Future banking integration may introduce:
-
-```env
-MONO_SECRET_KEY=
-MONO_PUBLIC_KEY=
-```
-
-These are illustrative variable names only. Actual environment variables must follow the selected provider's current integration documentation.
-
-Never prefix a secret key with `NEXT_PUBLIC_`.
+The production build should complete successfully.
 
 ---
 
-# 18. Current Implementation Status
+## 28.2 Production Verification
 
-The following table distinguishes the current application work from planned functionality.
+Verify:
 
-| Area                                  | Status                                  |
-| ------------------------------------- | --------------------------------------- |
-| Next.js application setup             | Implemented                             |
-| TypeScript configuration              | Implemented                             |
-| Tailwind CSS styling                  | Implemented                             |
-| Dexie database foundation             | Implemented                             |
-| Transaction model                     | Implemented                             |
-| Transaction CRUD foundation           | Implemented                             |
-| Budget management                     | Implemented                             |
-| Budget validation                     | Implemented                             |
-| Goal management                       | Implemented                             |
-| Goal contribution workflow            | In progress                             |
-| Goal/transaction synchronization      | In progress                             |
-| Financial settings                    | Implemented in current development plan |
-| Opening balance calculation           | Implemented in current development plan |
-| Dashboard summary                     | In progress                             |
-| Spending by category                  | In progress                             |
-| Monthly cash flow                     | In progress                             |
-| Budget progress visualization         | In progress                             |
-| Goal progress visualization           | In progress                             |
-| Financial health score                | In progress                             |
-| Transaction search and filtering      | Planned                                 |
-| Full transaction edit/delete UI       | Planned                                 |
-| Bank account management               | Not implemented                         |
-| Banking API integration               | Not implemented                         |
-| Automatic transaction synchronization | Not implemented                         |
-| Bank reconciliation                   | Not implemented                         |
-| User authentication                   | Not implemented                         |
-| Cloud backup                          | Not implemented                         |
-| Multi-device synchronization          | Not implemented                         |
-| Automated financial reports           | Planned                                 |
-
-**Note:** This status reflects the documented development history. It should be checked against the current repository before being used as a release checklist.
+- Dashboard loads.
+- Transactions work.
+- Budget works.
+- Goals work.
+- Settings work.
+- PWA manifest works.
+- Service worker registers.
+- Icons load.
+- No hydration errors.
+- No broken assets.
+- No unexpected console errors.
 
 ---
 
-# 19. Product Roadmap
+## 28.3 IndexedDB and Deployment
 
-## Phase 1 — Core financial foundation
+Deploying a new application version does not automatically synchronize IndexedDB data across devices.
 
-- [x] Establish Next.js application.
-- [x] Set up TypeScript.
-- [x] Configure Tailwind CSS.
-- [x] Set up Dexie and IndexedDB.
-- [x] Define core financial models.
-- [x] Establish transaction management foundation.
-- [x] Establish budget management foundation.
-- [x] Establish goal management foundation.
-- [x] Establish financial settings foundation.
-
-## Phase 2 — Dashboard and financial insights
-
-- [x] Establish dashboard foundation.
-- [ ] Monthly dashboard filtering.
-- [ ] Financial summary.
-- [ ] Spending analysis.
-- [ ] Monthly cash-flow visualization.
-- [ ] Budget progress.
-- [ ] Goal progress.
-- [ ] Financial health score.
-- [ ] Dashboard refinements.
-
-## Phase 3 — Transaction management
-
-- [ ] Complete transaction management page.
-- [ ] Search transactions.
-- [ ] Filter by month.
-- [ ] Filter by category.
-- [ ] Filter by transaction type.
-- [ ] Edit transactions.
-- [ ] Delete transactions.
-- [ ] Synchronize goal-linked transaction changes.
-
-## Phase 4 — Financial accuracy
-
-- [ ] Complete transaction-to-goal consistency.
-- [ ] Add transaction history safeguards.
-- [ ] Improve error handling.
-- [ ] Review financial calculation edge cases.
-- [ ] Add comprehensive tests.
-- [ ] Improve balance reconciliation within local records.
-
-## Phase 5 — PWA and accessibility
-
-- [x] Create web app manifest.
-- [x] Establish service worker.
-- [x] Add application icons.
-- [ ] Test installation.
-- [ ] Improve offline support.
-- [ ] Verify mobile navigation.
-- [ ] Test production caching.
-
-## Phase 6 — Banking integration
-
-- [ ] Evaluate Nigerian banking API providers.
-- [ ] Select a provider.
-- [ ] Review pricing and compliance requirements.
-- [ ] Create secure server-side integration.
-- [ ] Add financial account model.
-- [ ] Add bank account management.
-- [ ] Implement consent-based account connection.
-- [ ] Import bank transactions.
-- [ ] Prevent duplicate imports.
-- [ ] Implement transaction synchronization.
-- [ ] Implement balance reconciliation.
-- [ ] Add account disconnection.
-
-## Phase 7 — Advanced financial management
-
-- [ ] Multiple financial accounts.
-- [ ] Cash account tracking.
-- [ ] Wallet tracking.
-- [ ] Transfers between accounts.
-- [ ] Asset tracking.
-- [ ] Net-worth calculation.
-- [ ] Recurring transactions.
-- [ ] Automated categorization.
-- [ ] Financial reports.
-- [ ] Export to CSV and Excel.
-- [ ] Financial insights and trends.
-
-## Phase 8 — Cloud and multi-device support
-
-- [ ] User authentication.
-- [ ] Server-side database.
-- [ ] Encrypted backup.
-- [ ] Multi-device synchronization.
-- [ ] Data recovery.
-- [ ] Account management.
-- [ ] Secure data export and deletion.
+Each browser has its own local database.
 
 ---
 
-# 20. Known Limitations
+# 29. Limitations
 
-The current local-first implementation has several limitations.
+The current architecture has several limitations.
 
-### 20.1 Browser-specific storage
+### Local Storage
 
-IndexedDB data is tied to the browser profile and device.
+Financial data is stored locally in the browser.
 
-Clearing browser data can remove the application's financial records.
+### No Cloud Backup
 
-### 20.2 No automatic synchronization
+There is currently no automatic cloud backup.
 
-Financial records are not automatically shared between devices.
+### No Cross-Device Sync
 
-### 20.3 No bank connectivity
+Data created on one device is not automatically available on another device.
 
-Transactions must currently be recorded manually.
+### No Banking Integration
 
-### 20.4 No verified bank balance
+Bank accounts cannot currently be connected.
 
-The calculated balance is based on the opening balance and recorded transactions.
+### No Automatic Transaction Import
 
-It is not independently verified by a bank.
+Transactions must currently be entered through the application unless another import mechanism is implemented.
 
-### 20.5 Manual categorization
+### No Live Bank Balance
 
-Imported transaction categorization is a future feature.
+The calculated balance should not be interpreted as a real-time bank balance.
 
-### 20.6 Limited accounting model
+### No Professional Financial Advice
 
-The current transaction model does not fully distinguish expenses, transfers, asset purchases, and liability reductions.
+Financial OS provides calculations and indicators.
 
-An account-based accounting model is recommended before introducing advanced net-worth reporting.
-
-### 20.7 No multi-user access control
-
-The current architecture is intended for a single user's local application.
-
-Authentication and server-side authorization will be required before supporting cloud accounts or shared access.
+It does not replace professional financial advice.
 
 ---
 
-# 21. Future Architectural Direction
+# 30. Roadmap
 
-Financial OS should evolve without unnecessarily replacing its existing local-first foundation.
+## Phase 1 — Core Finance
 
-The recommended long-term architecture is:
+- [x] Transaction tracking
+- [x] Budget management
+- [x] Financial goals
+- [x] Dashboard
+- [x] IndexedDB persistence
+- [x] Basic financial calculations
+- [x] PWA foundation
+
+---
+
+## Phase 2 — Financial Intelligence
+
+- [ ] Improve financial health score
+- [ ] Spending trends
+- [ ] Cash-flow trends
+- [ ] Financial insights
+- [ ] Goal analytics
+- [ ] Better reporting
+
+---
+
+## Phase 3 — Data Management
+
+- [ ] JSON export
+- [ ] CSV export
+- [ ] Backup
+- [ ] Restore
+- [ ] Import validation
+- [ ] Duplicate detection
+
+---
+
+## Phase 4 — Advanced Accounting
+
+- [ ] Financial accounts
+- [ ] Opening balances
+- [ ] Transfers
+- [ ] Recurring transactions
+- [ ] Better debt accounting
+- [ ] Investment tracking
+- [ ] Net-worth tracking
+
+---
+
+## Phase 5 — Banking
+
+- [ ] Banking provider adapter
+- [ ] Account linking
+- [ ] Consent management
+- [ ] Account synchronization
+- [ ] Transaction synchronization
+- [ ] Duplicate prevention
+- [ ] Reconciliation
+- [ ] Disconnect flow
+
+---
+
+## Phase 6 — Cloud Financial OS
+
+Potential features:
+
+- [ ] Authentication
+- [ ] Cross-device synchronization
+- [ ] Cloud backup
+- [ ] Secure API
+- [ ] Account management
+- [ ] Audit history
+
+---
+
+## Phase 7 — Advanced Intelligence
+
+Potential features:
+
+- [ ] Spending pattern detection
+- [ ] Financial forecasting
+- [ ] Cash-flow projections
+- [ ] Goal recommendations
+- [ ] Budget recommendations
+- [ ] Anomaly detection
+- [ ] Personalized financial insights
+
+AI-generated insights should clearly communicate uncertainty and should not present predictions as guaranteed financial outcomes.
+
+---
+
+# 31. Future Architecture
+
+As Financial OS grows, the architecture may evolve from:
 
 ```text
-                       FINANCIAL OS
-                            |
-             -----------------------------
-             |                           |
-         Frontend                    Backend API
-             |                           |
-       React / Next.js             Application Services
-             |                           |
-       Local IndexedDB             Server Database
-             |                           |
-       Local-first UI              User Accounts
-             |                           |
-             |                    Banking Integrations
-             |                           |
-             |                    External Providers
-             |                           |
-             -------- Synchronization ----
+Browser
+   ↓
+React
+   ↓
+Dexie
+   ↓
+IndexedDB
 ```
 
-The future architecture should support:
+to:
 
-- Local-first operation.
-- Optional cloud synchronization.
-- Multiple accounts.
-- Bank connectivity.
-- Secure financial data management.
-- Data portability.
-- Reliable transaction synchronization.
+```text
+Browser
+   ↓
+Next.js Application
+   ↓
+Application API
+   ↓
+Financial Service
+   ↓
+Cloud Database
+```
 
-The backend should become the trusted integration boundary for external services, while IndexedDB can continue to provide responsive local access.
+Banking integration could then become:
+
+```text
+                   ┌───────────────┐
+                   │     Bank      │
+                   └───────┬───────┘
+                           │
+                           ▼
+                   ┌───────────────┐
+                   │ Open Banking  │
+                   │   Provider    │
+                   └───────┬───────┘
+                           │
+                           ▼
+┌───────────────┐   ┌───────────────┐
+│    Browser    │──▶│ Financial API │
+└───────────────┘   └───────┬───────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │ Financial DB  │
+                    └───────────────┘
+```
+
+The local-first architecture should remain conceptually compatible with future synchronization.
 
 ---
 
-# 22. Glossary
+# 32. Documentation
 
-| Term                   | Definition                                                   |
-| ---------------------- | ------------------------------------------------------------ |
-| Available balance      | Opening balance plus recorded income minus recorded expenses |
-| Budget                 | Planned spending allocation                                  |
-| Cash flow              | Income minus expenses over a period                          |
-| Debt repayment         | Money applied toward reducing a debt                         |
-| Expense                | Recorded money outflow                                       |
-| Financial goal         | A measurable financial target                                |
-| Financial health score | An indicative score based on selected financial indicators   |
-| Goal contribution      | Money recorded toward a goal                                 |
-| IndexedDB              | Browser-based persistent database                            |
-| Opening balance        | Starting financial position when tracking begins             |
-| PWA                    | Progressive Web Application                                  |
-| Transaction            | A recorded financial event                                   |
-| Budget utilization     | Actual spending as a percentage of planned spending          |
-| Reconciliation         | Comparing independently calculated financial balances        |
-| Open Banking           | Permission-based sharing of financial data through APIs      |
+Detailed technical documentation should be maintained under:
+
+```text
+docs/
+├── ARCHITECTURE.md
+├── DATABASE.md
+├── FINANCIAL-LOGIC.md
+├── FEATURES.md
+├── SECURITY.md
+├── PWA.md
+├── BANKING-INTEGRATION.md
+├── DEPLOYMENT.md
+└── ROADMAP.md
+```
+
+The root `README.md` should provide the high-level project overview.
+
+Technical implementation details should live in the appropriate document rather than making the README unnecessarily difficult to maintain.
 
 ---
 
-# 23. Conclusion
+# 33. Guiding Questions
 
-Financial OS is designed to be more than a transaction tracker.
+Financial OS should help users answer four fundamental questions:
 
-It is intended to become a structured personal financial management system that combines financial records, budgeting, savings, debt management, and financial insights.
+### 1. Where is my money coming from?
 
-Its architecture prioritizes:
+Through income tracking and income analysis.
 
-1. Accuracy of financial records.
-2. Clear separation between planned and actual financial activity.
-3. Reliable local data persistence.
-4. Reusable financial calculations.
-5. Maintainable TypeScript architecture.
-6. Responsive user experience.
-7. Secure integration with external financial services when introduced.
+### 2. Where is my money going?
 
-The immediate development priority is to complete the core financial workflows, strengthen transaction and goal consistency, verify dashboard calculations, and improve the application's reliability.
+Through expense tracking and spending analysis.
 
-Banking API integration, cloud synchronization, and advanced financial management should follow once the underlying financial model is stable.
+### 3. What am I planning to do with my money?
 
-**Financial OS — Understand your money. Manage your finances. Build your future.**
+Through budgets and financial goals.
+
+### 4. Am I actually progressing?
+
+Through:
+
+- Cash flow.
+- Budget utilization.
+- Goal progress.
+- Debt repayment.
+- Savings progress.
+- Financial health indicators.
+
+---
+
+# 34. Conclusion
+
+Financial OS is designed to turn personal financial information into something measurable and understandable.
+
+The system should remain focused on financial clarity:
+
+```text
+Record
+  ↓
+Understand
+  ↓
+Plan
+  ↓
+Track
+  ↓
+Measure
+  ↓
+Improve
+```
+
+The application should prioritize correctness over complexity and transparency over assumptions.
+
+Its long-term goal is not simply to become another expense tracker, but to become a personal financial operating system.
+
+> **Financial OS — Understand your money. Manage your finances. Build your future.**
