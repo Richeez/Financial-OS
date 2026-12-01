@@ -1,3 +1,4 @@
+import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
@@ -19,7 +20,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <ServiceWorkerRegistration />
+      </body>
     </html>
   );
 }

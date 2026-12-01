@@ -4,15 +4,15 @@ import { useLiveQuery } from "dexie-react-hooks";
 
 import { db } from "@/lib/db";
 import type {
-    Budget,
-    FinancialGoal,
-    FinancialSettings,
-    Transaction,
+  Budget,
+  FinancialGoal,
+  FinancialSettings,
+  Transaction,
 } from "@/lib/db/types/finance";
 import {
-    calculateExpenses,
-    calculateIncome,
-    calculateTotalBudget,
+  calculateExpenses,
+  calculateIncome,
+  calculateTotalBudget,
 } from "@/lib/finance/calculations";
 
 const BUDGET_CATEGORIES = [
@@ -21,7 +21,6 @@ const BUDGET_CATEGORIES = [
   "data",
   "family",
   "miscellaneous",
-  "savings",
 ] as const;
 
 export interface DashboardData {
