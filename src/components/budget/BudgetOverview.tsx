@@ -7,7 +7,9 @@ import {
   calculateTotalBudget,
 } from "@/lib/finance/calculations";
 import { formatAmount, formatMonth } from "@/utils";
+import { Wallet } from "lucide-react";
 import { useMemo } from "react";
+import { EmptyState } from "../shared/empty-state";
 
 interface BudgetOverviewProps {
   month: string;
@@ -60,11 +62,11 @@ export function BudgetOverview({ month }: BudgetOverviewProps) {
 
   if (!budget) {
     return (
-      <div className="rounded-xl border bg-card p-6">
-        <p className="text-sm text-muted-foreground">
-          No budget has been created for {formatMonth(month)} yet.
-        </p>
-      </div>
+      <EmptyState
+        icon={<Wallet className="h-6 w-6" />}
+        title="No budgets created"
+        description={`No budget has been created for ${formatMonth(month)} yet.`}
+      />
     );
   }
 

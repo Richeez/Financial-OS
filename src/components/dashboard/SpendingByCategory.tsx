@@ -1,5 +1,7 @@
 import type { Transaction } from "@/lib/db/types/finance";
 import { formatAmount } from "@/utils";
+import { ChartPie } from "lucide-react";
+import { EmptyState } from "../shared/empty-state";
 
 interface SpendingByCategoryProps {
   transactions: Transaction[];
@@ -43,7 +45,7 @@ export function SpendingByCategory({ transactions }: SpendingByCategoryProps) {
     }, {});
 
   const categories = Object.entries(totals)
-    .map(([category, amount]) => ({
+    ?.map(([category, amount]) => ({
       category,
       amount,
       label: CATEGORY_LABELS[category] ?? category,
@@ -63,9 +65,12 @@ export function SpendingByCategory({ transactions }: SpendingByCategoryProps) {
       </div>
 
       {categories.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          No expenses recorded for this month yet.
-        </p>
+        <EmptyState
+          icon={<ChartPie className="h-6 w-6" />}
+          title="No spending data yet"
+          description="Your spending breakdown will appear here once you start recording expenses for this month."
+          className="py-8"
+        />
       ) : (
         <div className="space-y-5">
           {categories.map((item) => {

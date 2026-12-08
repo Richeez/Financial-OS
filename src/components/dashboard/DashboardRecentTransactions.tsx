@@ -1,7 +1,9 @@
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Receipt } from "lucide-react";
 
 import type { Transaction } from "@/lib/db/types/finance";
 import { formatAmount } from "@/utils";
+import Link from "next/link";
+import { EmptyState } from "../shared/empty-state";
 
 interface DashboardRecentTransactionsProps {
   transactions: Transaction[];
@@ -21,15 +23,23 @@ export function DashboardRecentTransactions({
             Latest activity for the selected month
           </p>
         </div>
+        <Link
+          href="/transactions"
+          className="text-sm font-medium text-primary hover:underline"
+        >
+          View all
+        </Link>
       </div>
 
-      {recentTransactions.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          No transactions recorded for this month.
-        </p>
+      {recentTransactions?.length === 0 ? (
+        <EmptyState
+          icon={<Receipt className="h-6 w-6" />}
+          title="No transactions yet"
+          description="Your income and expenses will appear here once you record your first transaction."
+        />
       ) : (
         <div className="divide-y">
-          {recentTransactions.map((transaction) => {
+          {recentTransactions?.map((transaction) => {
             const isIncome = transaction.type === "income";
 
             return (

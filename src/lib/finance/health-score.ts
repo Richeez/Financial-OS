@@ -1,5 +1,17 @@
 import type { DashboardData } from "@/hooks/use-dashboard-data";
 
+export type FinancialHealthResult =
+  | {
+      status: "unavailable";
+      score: null;
+      message: string;
+    }
+  | {
+      status: "available";
+      score: number;
+      risk: "low" | "moderate" | "high";
+    };
+
 export function clampScore(value: number): number {
   return Math.min(Math.max(value, 0), 100);
 }
@@ -62,12 +74,42 @@ export function getDebtScore(data: DashboardData): number | null {
   return clampScore((data.debtCurrent / data.debtTarget) * 100);
 }
 
-export type HealthComponent = {
+type HealthComponent = {
   score: number | null;
   weight: number;
 };
 
-export function calculateFinancialHealthScore(data: DashboardData): number {
+function hasFinancialData(data: DashboardData): boolean {
+  return (
+    data.income > 0 ||
+    data.expenses > 0 ||
+    data.totalBudget > 0 ||
+    data.savingsTarget > 0 ||
+    data.debtTarget > 0 ||
+    data.availableBalance !== 0 ||
+    (data.settings?.openingBalance ?? 0) !== 0
+  );
+}
+
+function getRiskLevel(score: number): "low" | "moderate" | "high" {
+  if (score >= 80) return "low";
+  if (score >= 60) return "moderate";
+
+  return "high";
+}
+
+export function calculateFinancialHealthScore(
+  data: DashboardData,
+): FinancialHealthResult {
+  if (!hasFinancialData(data)) {
+    return {
+      status: "unavailable",
+      score: null,
+      message:
+        "Your financial health score will appear once you start recording financial activity or setting budgets and financial goals.",
+    };
+  }
+
   const components: HealthComponent[] = [
     {
       score: getCashFlowScore(data),
@@ -91,21 +133,33 @@ export function calculateFinancialHealthScore(data: DashboardData): number {
     },
   ];
 
-  const availableWeight = components.reduce(
-    (total, component) =>
-      component.score === null ? total : total + component.weight,
+  const availableComponents = components.filter(
+    (component) => component.score !== null,
+  );
+
+  const availableWeight = availableComponents.reduce(
+    (total, component) => total + component.weight,
     0,
   );
 
-  if (availableWeight === 0) return 0;
+  if (availableWeight === 0) {
+    return {
+      status: "unavailable",
+      score: null,
+      message: "There isn't enough financial data to calculate your score yet.",
+    };
+  }
 
-  const weightedScore = components.reduce(
-    (total, component) =>
-      component.score === null
-        ? total
-        : total + component.score * component.weight,
+  const weightedScore = availableComponents.reduce(
+    (total, component) => total + component.score! * component.weight,
     0,
   );
 
-  return Math.round(weightedScore / availableWeight);
+  const score = Math.round(weightedScore / availableWeight);
+
+  return {
+    status: "available",
+    score,
+    risk: getRiskLevel(score),
+  };
 }
