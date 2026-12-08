@@ -8,7 +8,7 @@ export async function getBudget(month: string) {
 export async function saveBudget(budget: Budget) {
   const existing = await getBudget(budget.month);
 
-  if (existing?.id) {
+  if (existing?.id !== undefined) {
     await db.budgets.update(existing.id, {
       ...budget,
       id: existing.id,

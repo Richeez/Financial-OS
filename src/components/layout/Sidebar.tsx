@@ -100,12 +100,19 @@ export function Sidebar() {
             <p className="text-xs font-medium">Financial health</p>
 
             <p className="mt-1 text-2xl font-bold">
-              {" "}
-              {healthScore ? `${healthScore}%` : "--"}
+              {healthScore?.status === "available"
+                ? `${healthScore.score}%`
+                : "--"}
             </p>
 
             <p className="mt-1 text-xs text-muted-foreground">
-              Keep building your savings.
+              {healthScore?.status === "available"
+                ? healthScore.risk === "low"
+                  ? "Your finances are looking strong."
+                  : healthScore.risk === "moderate"
+                    ? "There is room to improve your finances."
+                    : "Your finances may need attention."
+                : "Record financial activity to see your health score."}
             </p>
           </div>
         </div>

@@ -14,7 +14,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <AppShell>
       <>
-        {!!isOnline && (
+        {!isOnline && (
           <div className="flex w-full items-center gap-3 rounded-xl border border-[#6424a7]/20 bg-[#6424a7]/10 px-4 py-3 text-[#6424a7]">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#6424a7]/15">
               <WifiOff className="size-5" />

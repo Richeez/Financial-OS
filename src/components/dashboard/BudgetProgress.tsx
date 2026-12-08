@@ -1,5 +1,7 @@
 import type { Budget, Transaction } from "@/lib/db/types/finance";
 import { formatAmount } from "@/utils";
+import { Wallet } from "lucide-react";
+import { EmptyState } from "../shared/empty-state";
 
 interface BudgetProgressProps {
   budget?: Budget;
@@ -32,13 +34,11 @@ const CATEGORIES = [
 export function BudgetProgress({ budget, transactions }: BudgetProgressProps) {
   if (!budget) {
     return (
-      <section className="rounded-2xl border bg-card p-5">
-        <h2 className="font-semibold">Budget utilization</h2>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          No budget has been set for this month.
-        </p>
-      </section>
+      <EmptyState
+        icon={<Wallet className="h-6 w-6" />}
+        title="No budgets created"
+        description="Create a monthly budget to start tracking your spending."
+      />
     );
   }
 

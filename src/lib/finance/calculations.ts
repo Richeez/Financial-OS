@@ -31,7 +31,7 @@ export function calculateAvailableBalance(transactions: Transaction[]) {
 export function calculateProgress(current: number, target: number) {
   if (target <= 0) return 0;
 
-  return Math.min((current / target) * 100, 100);
+  return Math.max(0, Math.min((current / target) * 100, 100));
 }
 
 export function calculateTotalBudget(budget: {

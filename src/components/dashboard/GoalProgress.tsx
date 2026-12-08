@@ -1,6 +1,8 @@
 import type { FinancialGoal } from "@/lib/db/types/finance";
 import { calculateProgress } from "@/lib/finance/calculations";
 import { formatAmount } from "@/utils";
+import { Target } from "lucide-react";
+import { EmptyState } from "../shared/empty-state";
 
 interface GoalProgressProps {
   goals: FinancialGoal[];
@@ -58,9 +60,11 @@ export function GoalProgress({ goals }: GoalProgressProps) {
       </div>
 
       {goals.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          No financial goals yet. Create a goal to start tracking your progress.
-        </p>
+        <EmptyState
+          icon={<Target className="h-6 w-6" />}
+          title="No financial goals yet"
+          description="No financial goals yet. Create a goal to start tracking your progress."
+        />
       ) : (
         <div className="space-y-6">
           {debtGoals.length > 0 && (
@@ -75,7 +79,7 @@ export function GoalProgress({ goals }: GoalProgressProps) {
             <div className="space-y-4 border-t pt-5">
               <p className="text-sm font-medium">Other goals</p>
 
-              {otherGoals.map((goal) => {
+              {otherGoals?.map((goal) => {
                 const progress = calculateProgress(
                   goal.currentAmount,
                   goal.targetAmount,

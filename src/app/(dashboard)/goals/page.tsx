@@ -1,10 +1,12 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Target } from "lucide-react";
 import { useState } from "react";
 
 import { GoalCard } from "@/components/goals/GoalCard";
 import { GoalModal } from "@/components/modals/GoalModal";
+import { EmptyState } from "@/components/shared/empty-state";
+import Button from "@/components/ui/Button";
 import { useGoals } from "@/hooks/use-goals";
 import { FinancialGoal } from "@/lib/db/types/finance";
 import { formatAmount } from "@/utils";
@@ -87,21 +89,20 @@ export default function GoalsPage() {
         )}
 
         {!goals?.length ? (
-          <div className="rounded-xl border border-dashed p-10 text-center">
-            <h2 className="font-semibold">No goals yet</h2>
-
-            <p className="mt-2 text-sm text-muted-foreground">
-              Create your first financial goal to start tracking your progress.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setIsCreating(true)}
-              className="mt-5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-            >
-              Create your first goal
-            </button>
-          </div>
+          <EmptyState
+            icon={<Target className="h-6 w-6" />}
+            title="No financial goals yet"
+            description="Create your first financial goal to start tracking your progress."
+            action={
+              <Button
+                type="button"
+                onClick={() => setIsCreating(true)}
+                className="mt-5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+              >
+                Create a goal
+              </Button>
+            }
+          />
         ) : (
           <div className="grid gap-5 md:grid-cols-2">
             {goals?.map((goal) => (
