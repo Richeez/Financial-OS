@@ -11,6 +11,7 @@ The current database contains four primary tables:
 - `transactions`
 - `budgets`
 - `goals`
+- `commitments`
 - `settings`
 
 Bank accounts, banking-provider connections, and automatic transaction synchronization are not currently implemented.

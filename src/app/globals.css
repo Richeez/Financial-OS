@@ -66,3 +66,105 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes pulse-ring-out {
+  0% {
+    opacity: 0.22;
+    transform: scaleX(1) scaleY(1);
+  }
+  45% {
+    opacity: 0.32;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(4) scaleY(7);
+  }
+}
+
+@keyframes pulse-ring-in {
+  0% {
+    opacity: 0.22;
+    transform: scaleX(4) scaleY(5);
+  }
+  60% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1) scaleY(1);
+  }
+}
+
+.pulse-ring {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    0 18px 25px rgba(0, 0, 0, 0.12),
+    0 -5px 20px rgba(0, 0, 0, 0.12);
+  border-radius: 0.5rem;
+  pointer-events: none;
+  transform-origin: top left;
+  will-change: transform, opacity;
+}
+
+.pulse-ring-out {
+  animation: pulse-ring-out 0.7s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+.pulse-ring-in {
+  animation: pulse-ring-in 0.6s cubic-bezier(0.215, 0.61, 0.355, 1);
+}
+
+/* ===============================
+   Cross-browser custom scrollbar
+   =============================== */
+
+.scroll-container {
+  overflow: auto; /* Enable scrolling */
+  max-height: auto; /* Example height */
+
+  /* Firefox scrollbar (thin and fading) */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+
+  /* WebKit-based browsers (Chrome, Edge, Safari) */
+  &::-webkit-scrollbar {
+    width: 6px;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(108, 107, 107, 0.3);
+    border-radius: 4px;
+    transition: background 0.3s ease-in-out;
+  }
+
+  /* Show scrollbar on hover or interaction */
+  &:hover,
+  &:focus-within {
+    scrollbar-color: rgba(164, 162, 162, 0.3) transparent; /* Firefox */
+
+    &::-webkit-scrollbar {
+      opacity: 1;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.5); /* Darker on hover */
+    }
+  }
+}

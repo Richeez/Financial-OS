@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { HTMLAttributes, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { twMerge } from "tailwind-merge";
 
@@ -24,7 +24,7 @@ const DynamicModal = ({
   disableBackdropClick = false,
   className = "",
   backdropClassName,
-}: DynamicModalProps) => {
+}: DynamicModalProps & HTMLAttributes<HTMLDivElement>) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Handle ESC key

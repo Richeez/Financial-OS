@@ -15,7 +15,10 @@ export function DashboardRecentTransactions({
   const recentTransactions = transactions.slice(0, 5);
 
   return (
-    <section className="rounded-2xl border bg-card p-5">
+    <section
+      data-testid="recent-transactions"
+      className="rounded-2xl border bg-card p-5"
+    >
       <div className="mb-5 flex items-center justify-between">
         <div>
           <h2 className="font-semibold">Recent transactions</h2>

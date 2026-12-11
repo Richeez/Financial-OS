@@ -20,8 +20,8 @@ describe("FinancialDatabase", () => {
       expect(db.isOpen()).toBe(true);
     });
 
-    it("uses database version 2", () => {
-      expect(db.verno).toBe(2);
+    it("uses database version 3", () => {
+      expect(db.verno).toBe(3);
     });
 
     it("creates all expected tables", () => {
@@ -32,11 +32,12 @@ describe("FinancialDatabase", () => {
           "transactions",
           "budgets",
           "goals",
+          "commitments",
           "settings",
         ]),
       );
 
-      expect(tableNames).toHaveLength(4);
+      expect(tableNames).toHaveLength(5);
     });
   });
 
@@ -109,7 +110,7 @@ describe("FinancialDatabase", () => {
     it("preserves existing transactions when upgrading from version 1 to 2", async () => {
       const legacyDb = new Dexie("financial-os");
 
-      legacyDb.version(1).stores({
+      legacyDb.version(3).stores({
         transactions: "++id, type, category, date, createdAt",
         budgets: "++id, month",
         goals: "++id, type, name, createdAt",
@@ -143,7 +144,7 @@ describe("FinancialDatabase", () => {
       });
 
       expect(indexes).toContain("goalId");
-      expect(db.verno).toBe(2);
+      expect(db.verno).toBe(3);
     });
   });
 });

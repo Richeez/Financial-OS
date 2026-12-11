@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  CalendarCheck,
   CreditCard,
   LayoutDashboard,
   Settings,
@@ -34,6 +35,11 @@ const navigation = [
     label: "Goals",
     href: "/goals",
     icon: Target,
+  },
+  {
+    label: "Commitments",
+    href: "/commitments",
+    icon: CalendarCheck,
   },
   {
     label: "Settings",

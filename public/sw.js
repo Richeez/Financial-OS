@@ -1,4 +1,4 @@
-const CACHE_NAME = "financial-os-v4";
+const CACHE_NAME = "financial-os-v2";
 const OFFLINE_URL = "/offline.html";
 
 const APP_SHELL = [
@@ -10,7 +10,14 @@ const APP_SHELL = [
   "/icons/icon-maskable-512.png",
 ];
 
-const APP_ROUTES = ["/", "/transactions", "/budget", "/goals", "/settings"];
+const APP_ROUTES = [
+  "/",
+  "/transactions",
+  "/budget",
+  "/goals",
+  "/commitments",
+  "/settings",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -43,7 +43,10 @@ export function BudgetProgress({ budget, transactions }: BudgetProgressProps) {
   }
 
   return (
-    <section className="rounded-2xl border bg-card p-5">
+    <section
+      data-testid="budget-progress"
+      className="rounded-2xl border bg-card p-5"
+    >
       <div className="mb-6">
         <h2 className="font-semibold">Budget utilization</h2>
 

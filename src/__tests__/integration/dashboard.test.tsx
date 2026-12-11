@@ -34,12 +34,42 @@ vi.mock("@/components/dashboard/BudgetProgress", () => ({
   BudgetProgress: () => <div data-testid="budget-progress" />,
 }));
 
+vi.mock("@/components/dashboard/budget-performance", () => ({
+  BudgetPerformance: ({
+    pacing,
+    guidance,
+  }: {
+    pacing: DashboardData["budgetPacing"];
+    guidance: DashboardData["budgetGuidance"];
+  }) => (
+    <div
+      data-testid="budget-performance"
+      data-month={pacing.month}
+      data-budget={pacing.totalBudget}
+      data-actual={pacing.totalActual}
+      data-guidance-count={guidance.length}
+    />
+  ),
+}));
+
+vi.mock("@/components/dashboard/UpcomingCommitments", () => ({
+  UpcomingCommitments: () => <div data-testid="upcoming-commitments" />,
+}));
+
 vi.mock("@/components/dashboard/GoalProgress", () => ({
   GoalProgress: () => <div data-testid="goal-progress" />,
 }));
 
 vi.mock("@/components/dashboard/FinancialHealthScore", () => ({
-  FinancialHealthScore: () => <div data-testid="financial-health-score" />,
+  FinancialHealthScore: ({ data }: { data: DashboardData }) => (
+    <div
+      data-testid="financial-health-score"
+      data-income={data.income}
+      data-expenses={data.expenses}
+      data-balance={data.availableBalance}
+      data-budget={data.totalBudget}
+    />
+  ),
 }));
 
 vi.mock("@/components/dashboard/DashboardRecentTransactions", () => ({
@@ -70,27 +100,152 @@ const dashboardData: DashboardData = {
   budget: undefined,
   goals: [],
   settings: undefined,
+  commitments: [],
+  outstandingCommitments: [],
+
   income: 50000,
   expenses: 20000,
   cashFlow: 30000,
   availableBalance: 80000,
+
   totalBudget: 25000,
   budgetActual: 10000,
   budgetRemaining: 15000,
   budgetUtilization: 40,
+
   goalTarget: 100000,
   goalCurrent: 30000,
   debtTarget: 30000,
   debtCurrent: 10000,
   savingsTarget: 50000,
   savingsCurrent: 20000,
+
+  totalCommitments: 15000,
+  safeToSpend: 65000,
+
+  budgetPacing: {
+    month: "2026-12",
+    asOfDate: "2026-12-09",
+    daysInMonth: 31,
+    elapsedDays: 9,
+    remainingDays: 22,
+    elapsedWeeks: 9 / 7,
+    remainingWeeks: 22 / 7,
+    totalBudget: 25000,
+    totalActual: 10000,
+    totalExpected: 7258.06,
+    totalRemaining: 15000,
+    totalVariance: 2741.94,
+    dailyAllowance: 681.82,
+    weeklyAllowance: 4772.73,
+    categories: [],
+  },
+
+  budgetGuidance: [],
 };
 
 describe("DashboardPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-
     vi.mocked(useDashboardData).mockReturnValue(undefined);
+  });
+
+  it("passes the selected month's budget pacing and guidance to BudgetPerformance", () => {
+    vi.mocked(useDashboardData).mockReturnValue(dashboardData);
+
+    render(<DashboardPage />);
+
+    const budgetPerformance = screen.getByTestId("budget-performance");
+
+    expect(budgetPerformance).toHaveAttribute("data-month", "2026-12");
+    expect(budgetPerformance).toHaveAttribute("data-budget", "25000");
+    expect(budgetPerformance).toHaveAttribute("data-actual", "10000");
+    expect(budgetPerformance).toHaveAttribute("data-guidance-count", "0");
+  });
+
+  it("passes dashboard financial data to FinancialHealthScore", () => {
+    vi.mocked(useDashboardData).mockReturnValue(dashboardData);
+
+    render(<DashboardPage />);
+
+    const healthScore = screen.getByTestId("financial-health-score");
+
+    expect(healthScore).toHaveAttribute("data-income", "50000");
+    expect(healthScore).toHaveAttribute("data-expenses", "20000");
+    expect(healthScore).toHaveAttribute("data-balance", "80000");
+    expect(healthScore).toHaveAttribute("data-budget", "25000");
+  });
+
+  it("updates the adviser widgets when the selected month changes", () => {
+    vi.mocked(useDashboardData).mockImplementation((month) => ({
+      ...dashboardData,
+      budgetPacing: {
+        ...dashboardData.budgetPacing,
+        month,
+      },
+    }));
+
+    render(<DashboardPage />);
+
+    fireEvent.change(screen.getByLabelText("Select dashboard month"), {
+      target: { value: "2027-01" },
+    });
+
+    expect(screen.getByTestId("budget-performance")).toHaveAttribute(
+      "data-month",
+      "2027-01",
+    );
+
+    expect(useDashboardData).toHaveBeenLastCalledWith("2027-01");
+  });
+
+  it("passes the selected month's budget pacing and guidance to BudgetPerformance", () => {
+    vi.mocked(useDashboardData).mockReturnValue(dashboardData);
+
+    render(<DashboardPage />);
+
+    const budgetPerformance = screen.getByTestId("budget-performance");
+
+    expect(budgetPerformance).toHaveAttribute("data-month", "2026-12");
+    expect(budgetPerformance).toHaveAttribute("data-budget", "25000");
+    expect(budgetPerformance).toHaveAttribute("data-actual", "10000");
+    expect(budgetPerformance).toHaveAttribute("data-guidance-count", "0");
+  });
+
+  it("passes dashboard financial data to FinancialHealthScore", () => {
+    vi.mocked(useDashboardData).mockReturnValue(dashboardData);
+
+    render(<DashboardPage />);
+
+    const healthScore = screen.getByTestId("financial-health-score");
+
+    expect(healthScore).toHaveAttribute("data-income", "50000");
+    expect(healthScore).toHaveAttribute("data-expenses", "20000");
+    expect(healthScore).toHaveAttribute("data-balance", "80000");
+    expect(healthScore).toHaveAttribute("data-budget", "25000");
+  });
+
+  it("updates the adviser widgets when the selected month changes", () => {
+    vi.mocked(useDashboardData).mockImplementation((month) => ({
+      ...dashboardData,
+      budgetPacing: {
+        ...dashboardData.budgetPacing,
+        month,
+      },
+    }));
+
+    render(<DashboardPage />);
+
+    fireEvent.change(screen.getByLabelText("Select dashboard month"), {
+      target: { value: "2027-01" },
+    });
+
+    expect(screen.getByTestId("budget-performance")).toHaveAttribute(
+      "data-month",
+      "2027-01",
+    );
+
+    expect(useDashboardData).toHaveBeenLastCalledWith("2027-01");
   });
 
   it("renders the dashboard heading and description", () => {
@@ -139,6 +294,8 @@ describe("DashboardPage", () => {
       "2026-12",
     );
     expect(screen.getByTestId("budget-progress")).toBeInTheDocument();
+    expect(screen.getByTestId("budget-performance")).toBeInTheDocument();
+    expect(screen.getByTestId("upcoming-commitments")).toBeInTheDocument();
     expect(screen.getByTestId("goal-progress")).toBeInTheDocument();
     expect(screen.getByTestId("financial-health-score")).toBeInTheDocument();
     expect(screen.getByTestId("recent-transactions")).toBeInTheDocument();

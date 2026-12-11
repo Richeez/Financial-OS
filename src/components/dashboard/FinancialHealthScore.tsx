@@ -72,44 +72,40 @@ export function FinancialHealthScore({ data }: FinancialHealthScoreProps) {
       description:
         "How well your available balance meets your minimum balance.",
     },
-  ];
-
-  const budgetScore = getBudgetScore(data);
-
-  if (budgetScore !== null) {
-    factors.push({
+    {
       label: "Budget control",
-      score: budgetScore,
+      score: getBudgetScore(data),
       weight: 25,
       description:
         "How closely your actual spending matches your monthly budget.",
-    });
-  }
-
-  const savingsScore = getSavingsScore(data);
-
-  if (savingsScore !== null) {
-    factors.push({
+    },
+    {
       label: "Savings progress",
-      score: savingsScore,
+      score: getSavingsScore(data),
       weight: 20,
-      description: "Percentage of your savings goal targets achieved.",
-    });
-  }
-
-  const debtScore = getDebtScore(data);
-
-  if (debtScore !== null) {
-    factors.push({
+      description: "Progress toward your savings goal targets.",
+    },
+    {
       label: "Debt repayment",
-      score: debtScore,
+      score: getDebtScore(data),
       weight: 20,
-      description: "Percentage of your debt repayment goal targets achieved.",
-    });
-  }
+      description: "Progress toward your debt repayment targets.",
+    },
+  ].filter(
+    (factor): factor is ScoreFactor & { score: number } =>
+      factor.score !== null,
+  );
+
+  const availableWeight = factors.reduce(
+    (total, factor) => total + factor.weight,
+    0,
+  );
 
   return (
-    <section className="rounded-2xl border bg-card p-5 md:p-6">
+    <section
+      data-testid="financial-health-score"
+      className="rounded-2xl border bg-card p-5 md:p-6"
+    >
       <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 className="font-semibold">Financial health</h2>
@@ -157,7 +153,8 @@ export function FinancialHealthScore({ data }: FinancialHealthScoreProps) {
                 </p>
 
                 <p className="text-xs text-muted-foreground">
-                  {factor.weight}%
+                  {Math.round((factor.weight / availableWeight) * 100)}% of
+                  score
                 </p>
               </div>
             </div>

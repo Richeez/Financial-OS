@@ -113,7 +113,7 @@ export function BudgetOverview({ month }: BudgetOverviewProps) {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {categories.map((category) => {
+        {categories?.map((category) => {
           const planned = budget[category.key];
 
           const actual = calculateCategoryTotal(

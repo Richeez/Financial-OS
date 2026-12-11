@@ -15,7 +15,8 @@ The current high-level architecture is:
 │ Dashboard                    │
 │ Transactions                 │
 │ Budget                       │
-│ Goals                        │
+│ Goals
+  Commitments                  │
 │ Settings                     │
 └──────────────┬───────────────┘
                │
@@ -502,16 +503,36 @@ A dashboard data hook may aggregate information such as:
 
 ```ts
 interface DashboardData {
+  transactions: Transaction[];
+  monthlyTransactions: Transaction[];
+  budget: Budget | undefined;
+  goals: FinancialGoal[];
+  settings: FinancialSettings | undefined;
+  commitments: FinancialCommitment[];
+  outstandingCommitments: FinancialCommitment[];
+
   income: number;
   expenses: number;
   cashFlow: number;
-  balance: number;
-  budget: number;
-  budgetSpent: number;
+  availableBalance: number;
+
+  totalBudget: number;
+  budgetActual: number;
   budgetRemaining: number;
   budgetUtilization: number;
-  goals: FinancialGoal[];
-  recentTransactions: Transaction[];
+
+  totalCommitments: number;
+  safeToSpend: number;
+
+  goalTarget: number;
+  goalCurrent: number;
+  debtTarget: number;
+  debtCurrent: number;
+  savingsTarget: number;
+  savingsCurrent: number;
+
+  budgetPacing: BudgetPacingResult;
+  budgetGuidance: BudgetGuidance[];
 }
 ```
 

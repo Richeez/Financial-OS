@@ -89,13 +89,12 @@ export default function BudgetPage() {
           </div>
         )}
       </div>
-      {isEditing && (
-        <BudgetModal
-          month={month}
-          budget={budget}
-          onClose={() => setIsEditing(false)}
-        />
-      )}
+      <BudgetModal
+        isOpen={isEditing}
+        month={month}
+        budget={budget}
+        onClose={() => setIsEditing(false)}
+      />
     </div>
   );
 }

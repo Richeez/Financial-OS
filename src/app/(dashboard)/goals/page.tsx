@@ -112,14 +112,13 @@ export default function GoalsPage() {
         )}
       </div>
 
-      {isCreating && <GoalModal onClose={() => setIsCreating(false)} />}
+      <GoalModal isOpen={isCreating} onClose={() => setIsCreating(false)} />
 
-      {editingGoal && (
-        <GoalModal
-          goal={editingGoal}
-          onClose={() => setEditingGoal(undefined)}
-        />
-      )}
+      <GoalModal
+        isOpen={Object.values(editingGoal || {}).length > 0}
+        goal={editingGoal}
+        onClose={() => setEditingGoal(undefined)}
+      />
     </div>
   );
 }
