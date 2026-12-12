@@ -1,9 +1,9 @@
 import { db } from "@/lib/db";
 import {
-    backupSchema,
-    encryptedBackupSchema,
-    type EncryptedFinancialBackup,
-    type FinancialBackup,
+  backupSchema,
+  encryptedBackupSchema,
+  type EncryptedFinancialBackup,
+  type FinancialBackup,
 } from "@/lib/validation/backup";
 
 const BACKUP_ITERATIONS = 600_000;
@@ -117,12 +117,14 @@ function validateBackupIntegrity(backup: FinancialBackup): void {
 }
 
 export async function createBackup(): Promise<FinancialBackup> {
-  const [transactions, budgets, goals, settings] = await Promise.all([
-    db.transactions.toArray(),
-    db.budgets.toArray(),
-    db.goals.toArray(),
-    db.settings.toArray(),
-  ]);
+  const [transactions, budgets, goals, commitments, settings] =
+    await Promise.all([
+      db.transactions.toArray(),
+      db.budgets.toArray(),
+      db.goals.toArray(),
+      db.commitments.toArray(),
+      db.settings.toArray(),
+    ]);
 
   return {
     app: "Financial OS",
@@ -132,6 +134,7 @@ export async function createBackup(): Promise<FinancialBackup> {
       transactions,
       budgets,
       goals,
+      commitments,
       settings,
     },
   };

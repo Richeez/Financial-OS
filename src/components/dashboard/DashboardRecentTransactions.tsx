@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, Receipt } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Receipt } from "lucide-react";
 
 import type { Transaction } from "@/lib/db/types/finance";
 import { formatAmount } from "@/utils";
@@ -15,8 +15,11 @@ export function DashboardRecentTransactions({
   const recentTransactions = transactions.slice(0, 5);
 
   return (
-    <section className="rounded-2xl border bg-card p-5">
-      <div className="mb-5 flex items-center justify-between">
+    <section
+      data-testid="recent-transactions"
+      className="rounded-2xl border bg-card p-5"
+    >
+      <div className="mb-5 flex items-center gap-2 justify-between">
         <div>
           <h2 className="font-semibold">Recent transactions</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -25,9 +28,10 @@ export function DashboardRecentTransactions({
         </div>
         <Link
           href="/transactions"
-          className="text-sm font-medium text-primary hover:underline"
+          className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline"
         >
           View all
+          <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 

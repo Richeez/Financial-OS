@@ -1,3 +1,4 @@
+import { CATEGORIES } from "@/constants/categories";
 import type { Budget, Transaction } from "@/lib/db/types/finance";
 import { formatAmount } from "@/utils";
 import { Wallet } from "lucide-react";
@@ -7,29 +8,6 @@ interface BudgetProgressProps {
   budget?: Budget;
   transactions: Transaction[];
 }
-
-const CATEGORIES = [
-  {
-    key: "food",
-    label: "Food",
-  },
-  {
-    key: "transport",
-    label: "Transport",
-  },
-  {
-    key: "data",
-    label: "Data",
-  },
-  {
-    key: "family",
-    label: "Family support",
-  },
-  {
-    key: "miscellaneous",
-    label: "Miscellaneous",
-  },
-] as const;
 
 export function BudgetProgress({ budget, transactions }: BudgetProgressProps) {
   if (!budget) {
@@ -43,7 +21,10 @@ export function BudgetProgress({ budget, transactions }: BudgetProgressProps) {
   }
 
   return (
-    <section className="rounded-2xl border bg-card p-5">
+    <section
+      data-testid="budget-progress"
+      className="rounded-2xl border bg-card p-5"
+    >
       <div className="mb-6">
         <h2 className="font-semibold">Budget utilization</h2>
 

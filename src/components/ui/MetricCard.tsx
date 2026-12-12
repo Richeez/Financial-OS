@@ -1,7 +1,7 @@
 import { clsx } from "clsx";
 import Image from "next/image";
-import Tooltip from "./Tooltip";
 import { SkeletonSlot } from "../skeleton/SkeletonSlot";
+import Tooltip from "./Tooltip";
 
 function MetricCard({
   title,
@@ -68,7 +68,7 @@ function MetricCard({
             as="p"
             // title={tooltip ? tooltip : undefined}
             skeletonAs="span"
-            className={`mt-2 text-[26px] break-all font-bold text-Neutrals900 ${valueClassName}`}
+            className={`mt-2 text-2xl font-bold tracking-tight break-all ${valueClassName}`}
             skeletonClassName={clsx("h-5", valueClassName)}
           >
             {percentage ? `${Number(value ?? 0)?.toFixed(1)}%` : value}
@@ -81,7 +81,7 @@ function MetricCard({
         <SkeletonSlot
           as="p"
           skeletonAs="span"
-          className={`mt-2 text-[10px] text-Neutrals600 ${descClassName}`}
+          className={`mt-2 text-xs text-muted-foreground ${descClassName}`}
         >
           {desc}
         </SkeletonSlot>

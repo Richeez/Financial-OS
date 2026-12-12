@@ -117,11 +117,11 @@ export default function ConfirmationModal({
       )}
       backdropClassName="bg-black/40"
     >
-      <div className=" w-full flex flex-col justify-center items-center gap-2">
-        <div className="flex items-start justify-between gap-4">
+      <div className=" w-full flex flex-col justify-center items-center gap-1">
+        <div className="flex items-start justify-center gap-2">
           <div className="flex gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-destructive/10">
-              <AlertTriangle className="h-5 w-5 text-destructive" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-destructive/10">
+              <AlertTriangle className="h-6 w-6 text-destructive" />
             </div>
 
             <div>
@@ -189,7 +189,7 @@ export default function ConfirmationModal({
           />
         )}
 
-        <div className="mt-6 flex justify-end gap-5">
+        <div className="flex justify-end gap-5">
           <Button
             variant={cancelButtonVariant}
             className={`rounded border px-4 py-2.5 text-sm ${equal && "flex-1"}`}

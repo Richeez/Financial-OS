@@ -77,7 +77,7 @@ export function MonthlyCashFlow({
         </div>
       </div>
 
-      <div className="w-full overflow-hidden">
+      <div className="w-full flex items-center justify-center  overflow-hidden">
         <svg
           viewBox="0 0 600 205"
           className="h-auto w-full"
@@ -93,7 +93,7 @@ export function MonthlyCashFlow({
             opacity="0.2"
           />
 
-          {months.map((item, index) => {
+          {months?.map((item, index) => {
             const groupX = 35 + index * 94;
             const incomeHeight = (item.income / maxValue) * chartHeight;
             const expenseHeight = (item.expenses / maxValue) * chartHeight;

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useDashboardData } from "@/hooks/use-dashboard-data";
 import { db } from "@/lib/db";
+import { payCommitment } from "@/lib/db/commitments";
 import type {
   Budget,
   FinancialGoal,
@@ -333,5 +334,119 @@ describe("useDashboardData", () => {
     expect(result.current?.income).toBe(10000);
     expect(result.current?.expenses).toBe(3000);
     expect(result.current?.cashFlow).toBe(7000);
+  });
+
+  it("subtracts outstanding commitments from available balance", async () => {
+    await db.transactions.bulkAdd([
+      {
+        type: "income",
+        amount: 50000,
+        description: "Salary",
+        date: "2026-12-01",
+        createdAt: "2026-12-01T08:00:00.000Z",
+      },
+    ]);
+
+    await db.commitments.bulkAdd([
+      {
+        title: "Electricity bill",
+        amount: 10000,
+        category: "bill",
+        dueDate: "2026-12-15",
+        status: "pending",
+        createdAt: "2026-12-01T09:00:00.000Z",
+      },
+      {
+        title: "Debt repayment",
+        amount: 5000,
+        category: "debt",
+        dueDate: "2026-12-20",
+        status: "pending",
+        createdAt: "2026-12-01T09:30:00.000Z",
+      },
+      {
+        title: "Already paid",
+        amount: 3000,
+        category: "bill",
+        dueDate: "2026-12-10",
+        status: "paid",
+        createdAt: "2026-12-01T10:00:00.000Z",
+      },
+      {
+        title: "Cancelled commitment",
+        amount: 2000,
+        category: "other",
+        dueDate: "2026-12-12",
+        status: "cancelled",
+        createdAt: "2026-12-01T10:30:00.000Z",
+      },
+    ]);
+
+    const { result } = renderHook(() => useDashboardData("2026-12"));
+
+    await waitFor(() => {
+      expect(result.current?.availableBalance).toBe(50000);
+      expect(result.current?.totalCommitments).toBe(15000);
+      expect(result.current?.safeToSpend).toBe(35000);
+    });
+  });
+
+  it("excludes commitments due after the selected month", async () => {
+    await db.transactions.add({
+      type: "income",
+      amount: 50000,
+      description: "Salary",
+      date: "2026-12-01",
+      createdAt: "2026-12-01T08:00:00.000Z",
+    });
+
+    await db.commitments.add({
+      title: "January rent",
+      amount: 20000,
+      category: "bill",
+      dueDate: "2027-01-05",
+      status: "pending",
+      createdAt: "2026-12-01T09:00:00.000Z",
+    });
+
+    const { result } = renderHook(() => useDashboardData("2026-12"));
+
+    await waitFor(() => {
+      expect(result.current?.totalCommitments).toBe(0);
+      expect(result.current?.safeToSpend).toBe(50000);
+    });
+  });
+
+  it("updates safe-to-spend when a commitment is paid", async () => {
+    await db.transactions.add({
+      type: "income",
+      amount: 50000,
+      description: "Salary",
+      date: "2026-12-01",
+      createdAt: "2026-12-01T08:00:00.000Z",
+    });
+
+    const commitmentId = await db.commitments.add({
+      title: "Electricity bill",
+      amount: 10000,
+      category: "bill",
+      dueDate: "2026-12-15",
+      status: "pending",
+      createdAt: "2026-12-01T09:00:00.000Z",
+    });
+
+    const { result } = renderHook(() => useDashboardData("2026-12"));
+
+    await waitFor(() => {
+      expect(result.current?.safeToSpend).toBe(40000);
+    });
+
+    await payCommitment(commitmentId);
+
+    await waitFor(() => {
+      expect(result.current?.availableBalance).toBe(40000);
+      expect(result.current?.totalCommitments).toBe(0);
+      expect(result.current?.safeToSpend).toBe(40000);
+    });
   });
 });

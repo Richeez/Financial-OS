@@ -1,3 +1,4 @@
+import { CATEGORY_COLORS, CATEGORY_LABELS } from "@/constants/categories";
 import type { Transaction } from "@/lib/db/types/finance";
 import { formatAmount } from "@/utils";
 import { ChartPie } from "lucide-react";
@@ -6,32 +7,6 @@ import { EmptyState } from "../shared/empty-state";
 interface SpendingByCategoryProps {
   transactions: Transaction[];
 }
-
-const CATEGORY_LABELS: Record<string, string> = {
-  food: "Food",
-  transport: "Transport",
-  data: "Data",
-  family: "Family support",
-  miscellaneous: "Miscellaneous",
-  debt: "Debt repayment",
-  savings: "Savings",
-  investment: "Investment",
-  other: "Other",
-  uncategorized: "Uncategorized",
-};
-
-const CATEGORY_COLORS: Record<string, string> = {
-  food: "#16a34a",
-  transport: "#2563eb",
-  data: "#9333ea",
-  family: "#d97706",
-  miscellaneous: "#64748b",
-  debt: "#dc2626",
-  savings: "#0d9488",
-  investment: "#7c3aed",
-  other: "#475569",
-  uncategorized: "#94a3b8",
-};
 
 export function SpendingByCategory({ transactions }: SpendingByCategoryProps) {
   const totals = transactions

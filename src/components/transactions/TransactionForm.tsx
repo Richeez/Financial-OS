@@ -8,6 +8,7 @@ import {
 } from "@/lib/validation/transaction";
 
 import { addTransaction } from "@/lib/finance/transactions";
+import { Grid } from "../ui/Grid";
 
 interface TransactionFormProps {
   onSuccess?: () => void;
@@ -134,98 +135,107 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
           </button>
         </div>
       </div>
-
-      <div>
-        <label htmlFor="amount" className="mb-2 block text-sm font-medium">
-          Amount
-        </label>
-
-        <div className="relative">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-            ₦
-          </span>
-
-          <input
-            id="amount"
-            type="number"
-            min="1"
-            step="1"
-            inputMode="numeric"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
-            placeholder="0"
-            className="w-full rounded-lg border bg-background py-3 pl-8 pr-4 outline-none focus:ring-2 focus:ring-primary"
-          />
-        </div>
-
-        {errors.amount && (
-          <p className="mt-1 text-xs text-destructive">{errors.amount}</p>
-        )}
-      </div>
-
-      {type === "expense" && (
+      <Grid>
         <div>
-          <label htmlFor="category" className="mb-2 block text-sm font-medium">
-            Category
+          <label htmlFor="amount" className="mb-2 block text-sm font-medium">
+            Amount
           </label>
 
-          <select
-            id="category"
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-            className="w-full rounded-lg border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
-          >
-            <option value="">Select category</option>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+              ₦
+            </span>
 
-            {categories?.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+            <input
+              id="amount"
+              type="number"
+              min="1"
+              step="1"
+              inputMode="numeric"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+              placeholder="0"
+              className="w-full h-11 rounded-lg border bg-background py-3 pl-8 pr-4 outline-none focus:ring-2 focus:ring-primary"
+            />
+          </div>
 
-          {errors.category && (
-            <p className="mt-1 text-xs text-destructive">{errors.category}</p>
+          {errors.amount && (
+            <p className="mt-1 text-xs text-destructive">{errors.amount}</p>
           )}
         </div>
-      )}
 
-      <div>
-        <label htmlFor="description" className="mb-2 block text-sm font-medium">
-          Description
-        </label>
+        {type === "expense" && (
+          <div>
+            <label
+              htmlFor="category"
+              className="mb-2 block text-sm font-medium"
+            >
+              Category
+            </label>
 
-        <input
-          id="description"
-          type="text"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          placeholder="e.g. Lunch"
-          className="w-full rounded-lg border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
-        />
+            <select
+              id="category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+              className="w-full h-11 rounded-lg border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
+            >
+              <option value="">Select category</option>
 
-        {errors.description && (
-          <p className="mt-1 text-xs text-destructive">{errors.description}</p>
+              {categories?.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+
+            {errors.category && (
+              <p className="mt-1 text-xs text-destructive">{errors.category}</p>
+            )}
+          </div>
         )}
-      </div>
 
-      <div>
-        <label htmlFor="date" className="mb-2 block text-sm font-medium">
-          Date
-        </label>
+        <div>
+          <label
+            htmlFor="description"
+            className="mb-2 block text-sm font-medium"
+          >
+            Description
+          </label>
 
-        <input
-          id="date"
-          type="date"
-          value={date}
-          onChange={(event) => setDate(event.target.value)}
-          className="w-full rounded-lg border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
-        />
+          <input
+            id="description"
+            type="text"
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="e.g. Lunch"
+            className="w-full h-11 rounded-lg border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
+          />
 
-        {errors.date && (
-          <p className="mt-1 text-xs text-destructive">{errors.date}</p>
-        )}
-      </div>
+          {errors.description && (
+            <p className="mt-1 text-xs text-destructive">
+              {errors.description}
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="date" className="mb-2 block text-sm font-medium">
+            Date
+          </label>
+
+          <input
+            id="date"
+            type="date"
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+            className="w-full h-11 rounded-lg border bg-background px-4 py-3 outline-none focus:ring-2 focus:ring-primary"
+          />
+
+          {errors.date && (
+            <p className="mt-1 text-xs text-destructive">{errors.date}</p>
+          )}
+        </div>
+      </Grid>
 
       <button
         type="submit"

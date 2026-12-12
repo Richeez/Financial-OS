@@ -1,9 +1,20 @@
 "use client";
 
+import { BudgetBreakdownEditor } from "@/components/budget/budget-breakdown-editor";
 import { saveBudget } from "@/lib/db/budget";
-import { Budget } from "@/lib/db/types/finance";
+import type { Budget, BudgetBreakdowns } from "@/lib/db/types/finance";
 import { budgetSchema } from "@/lib/validation/budget";
-import { FormEvent, useState } from "react";
+import { useState, type FormEvent } from "react";
+import { Grid } from "../ui/Grid";
+
+type BudgetFieldName =
+  | "food"
+  | "transport"
+  | "data"
+  | "family"
+  | "miscellaneous";
+
+type BudgetFormValues = Record<BudgetFieldName, string>;
 
 interface BudgetFormProps {
   month: string;
@@ -12,23 +23,61 @@ interface BudgetFormProps {
 }
 
 export function BudgetForm({ month, budget, onSuccess }: BudgetFormProps) {
-  const [values, setValues] = useState({
-    food: budget?.food ?? 18000,
-    transport: budget?.transport ?? 26000,
-    data: budget?.data ?? 10000,
-    family: budget?.family ?? 23000,
-    miscellaneous: budget?.miscellaneous ?? 15000,
+  const [values, setValues] = useState<BudgetFormValues>({
+    food: String(budget?.food ?? 18000),
+    transport: String(budget?.transport ?? 26000),
+    data: String(budget?.data ?? 10000),
+    family: String(budget?.family ?? 23000),
+    miscellaneous: String(budget?.miscellaneous ?? 15000),
   });
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [breakdowns, setBreakdowns] = useState<BudgetBreakdowns>(
+    budget?.breakdowns ?? {},
+  );
 
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function updateValue(field: keyof typeof values, value: string) {
+  function updateValue(field: BudgetFieldName, value: string) {
     setValues((current) => ({
       ...current,
       [field]: value,
     }));
+
+    // A manually edited amount should no longer use its old formula.
+    setBreakdowns((current) => {
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+
+    setErrors((current) => ({
+      ...current,
+      [field]: "",
+    }));
+  }
+
+  function handleApplyBreakdown(
+    amounts: Partial<Record<BudgetFieldName, number>>,
+    nextBreakdowns: BudgetBreakdowns,
+  ) {
+    setValues((current) => ({
+      food: amounts.food !== undefined ? String(amounts.food) : current.food,
+      transport:
+        amounts.transport !== undefined
+          ? String(amounts.transport)
+          : current.transport,
+      data: amounts.data !== undefined ? String(amounts.data) : current.data,
+      family:
+        amounts.family !== undefined ? String(amounts.family) : current.family,
+      miscellaneous:
+        amounts.miscellaneous !== undefined
+          ? String(amounts.miscellaneous)
+          : current.miscellaneous,
+    }));
+
+    setBreakdowns(nextBreakdowns);
+    setErrors({});
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -59,6 +108,7 @@ export function BudgetForm({ month, budget, onSuccess }: BudgetFormProps) {
         id: budget?.id,
         month,
         ...result.data,
+        breakdowns: Object.keys(breakdowns).length > 0 ? breakdowns : undefined,
       });
 
       onSuccess();
@@ -69,45 +119,67 @@ export function BudgetForm({ month, budget, onSuccess }: BudgetFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <BudgetField
-        label="Food"
-        value={values.food}
-        error={errors.food}
-        onChange={(value) => updateValue("food", value)}
+      <BudgetBreakdownEditor
+        initialBreakdowns={budget?.breakdowns}
+        onApply={handleApplyBreakdown}
       />
 
-      <BudgetField
-        label="Transport"
-        value={values.transport}
-        error={errors.transport}
-        onChange={(value) => updateValue("transport", value)}
-      />
+      <div className="space-y-4">
+        <div>
+          <h3 className="text-sm font-semibold">Monthly category limits</h3>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Enter amounts manually or populate them using the budget calculator
+            above.
+          </p>
+        </div>
 
-      <BudgetField
-        label="Data"
-        value={values.data}
-        error={errors.data}
-        onChange={(value) => updateValue("data", value)}
-      />
+        <Grid>
+          <BudgetField
+            label="Food"
+            name="food"
+            value={values.food}
+            error={errors.food}
+            onChange={(value) => updateValue("food", value)}
+          />
 
-      <BudgetField
-        label="Family Support"
-        value={values.family}
-        error={errors.family}
-        onChange={(value) => updateValue("family", value)}
-      />
+          <BudgetField
+            label="Transport"
+            name="transport"
+            value={values.transport}
+            error={errors.transport}
+            onChange={(value) => updateValue("transport", value)}
+          />
 
-      <BudgetField
-        label="Miscellaneous"
-        value={values.miscellaneous}
-        error={errors.miscellaneous}
-        onChange={(value) => updateValue("miscellaneous", value)}
-      />
+          <BudgetField
+            label="Data"
+            name="data"
+            value={values.data}
+            error={errors.data}
+            onChange={(value) => updateValue("data", value)}
+          />
+
+          <BudgetField
+            label="Family Support"
+            name="family"
+            value={values.family}
+            error={errors.family}
+            onChange={(value) => updateValue("family", value)}
+          />
+
+          <BudgetField
+            label="Miscellaneous"
+            name="miscellaneous"
+            value={values.miscellaneous}
+            error={errors.miscellaneous}
+            onChange={(value) => updateValue("miscellaneous", value)}
+          />
+        </Grid>
+      </div>
 
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
+        className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50 cursor-pointer"
       >
         {isSubmitting ? "Saving..." : "Save Budget"}
       </button>
@@ -117,28 +189,46 @@ export function BudgetForm({ month, budget, onSuccess }: BudgetFormProps) {
 
 function BudgetField({
   label,
+  name,
   value,
   error,
   onChange,
 }: {
   label: string;
-  value: number;
+  name: BudgetFieldName;
+  value: string;
   error?: string;
   onChange: (value: string) => void;
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium">{label}</label>
+      <label
+        htmlFor={`budget-${name}`}
+        className="mb-1.5 block text-sm font-medium"
+      >
+        {label}
+      </label>
 
       <input
+        id={`budget-${name}`}
         type="number"
         min="0"
+        step="0.01"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary"
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `budget-${name}-error` : undefined}
       />
 
-      {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+      {error && (
+        <p
+          id={`budget-${name}-error`}
+          className="mt-1 text-xs text-destructive"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { createEncryptedBackup, restoreBackup } from "@/lib/finance/backup";
 import { useRef, useState } from "react";
+import ConfirmationModal from "../modals/ConfirmationModal";
 
 export function BackupRestore() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -12,6 +13,8 @@ export function BackupRestore() {
 
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -61,10 +64,50 @@ export function BackupRestore() {
     }
   }
 
+  // async function handleRestore(event: React.ChangeEvent<HTMLInputElement>) {
+  //   const file = event.target.files?.[0];
+
+  //   if (!file) return;
+  //   setOpen(true);
+
+  //   setError("");
+  //   setMessage("");
+
+  //   if (!file.name.toLowerCase().endsWith(".json")) {
+  //     setError("Please select a valid JSON backup file.");
+  //     return;
+  //   }
+  //   if (!confirmed) return;
+  //   try {
+  //     setIsRestoring(true);
+
+  //     const content = await file.text();
+  //     const backup: unknown = JSON.parse(content);
+
+  //     if (error) {
+  //       throw new Error(error);
+  //     }
+
+  //     await restoreBackup(backup, restorePassword || undefined);
+
+  //     setMessage("Your financial data has been restored successfully.");
+  //     setRestorePassword("");
+  //   } catch (err) {
+  //     setError(
+  //       err instanceof Error ? err.message : "Could not restore the backup.",
+  //     );
+  //     throw err;
+  //   } finally {
+  //     setIsRestoring(false);
+  //     event.target.value = "";
+  //   }
+  // }
+
   async function handleRestore(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
 
     if (!file) return;
+    setOpen(true);
 
     try {
       setError("");
@@ -74,9 +117,9 @@ export function BackupRestore() {
         throw new Error("Please select a valid JSON backup file.");
       }
 
-      const confirmed = window.confirm(
-        "Restoring this backup will replace all existing transactions, budgets, goals and settings on this device. Continue?",
-      );
+      // const confirmed = window.confirm(
+      //   "Restoring this backup will replace all existing transactions, budgets, goals and settings on this device. Continue?",
+      // );
 
       if (!confirmed) return;
 
@@ -223,6 +266,15 @@ export function BackupRestore() {
         Financial OS does not store your backup password. Keep both the
         downloaded file and its password somewhere secure.
       </p>
+
+      <ConfirmationModal
+        open={open}
+        setOpen={setOpen}
+        title="Restore Backup?"
+        modalDetails="Restoring this backup will replace all existing transactions, budgets, goals and settings on this device."
+        confirmLabel="Continue"
+        onConfirm={() => setConfirmed(true)}
+      />
     </section>
   );
 }

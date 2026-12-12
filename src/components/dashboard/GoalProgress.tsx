@@ -51,7 +51,10 @@ export function GoalProgress({ goals }: GoalProgressProps) {
   );
 
   return (
-    <section className="rounded-2xl border bg-card p-5">
+    <section
+      data-testid="goal-progress"
+      className="rounded-2xl border bg-card p-5"
+    >
       <div className="mb-6">
         <h2 className="font-semibold">Financial progress</h2>
         <p className="mt-1 text-sm text-muted-foreground">

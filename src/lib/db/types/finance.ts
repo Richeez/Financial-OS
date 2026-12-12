@@ -34,6 +34,25 @@ export interface Transaction {
   goalId?: number;
 }
 
+export type BudgetCategory =
+  | "food"
+  | "transport"
+  | "data"
+  | "family"
+  | "miscellaneous";
+
+export type BudgetBreakdownMethod = "fixed" | "formula";
+
+export interface BudgetBreakdown {
+  method: BudgetBreakdownMethod;
+  amount?: number;
+  unitCost?: number;
+  quantity?: number;
+  frequency?: number;
+}
+
+export type BudgetBreakdowns = Partial<Record<BudgetCategory, BudgetBreakdown>>;
+
 export interface Budget {
   id?: number;
 
@@ -48,6 +67,9 @@ export interface Budget {
   family: number;
 
   miscellaneous: number;
+
+  // Original inputs used to calculate monthly category amounts.
+  breakdowns?: BudgetBreakdowns;
 }
 
 export interface FinancialGoal {
@@ -77,4 +99,25 @@ export interface FinancialSettings {
 
   minimumBalance: number;
   openingBalance: number;
+}
+
+export type CommitmentCategory =
+  | "bill"
+  | "debt"
+  | "savings"
+  | "family"
+  | "other";
+
+export type CommitmentStatus = "pending" | "paid" | "cancelled";
+
+export interface FinancialCommitment {
+  id?: number;
+  title: string;
+  amount: number;
+  category: CommitmentCategory;
+  dueDate: string;
+  status: CommitmentStatus;
+  createdAt: string;
+  updatedAt?: string;
+  paidAt?: string;
 }

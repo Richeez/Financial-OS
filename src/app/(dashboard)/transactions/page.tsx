@@ -122,7 +122,7 @@ export default function TransactionsPage() {
           ) : (
             <>
               <div className="divide-y">
-                {pagination.paginatedData.map((transaction) => (
+                {pagination?.paginatedData?.map((transaction) => (
                   <TransactionRow
                     key={transaction.id}
                     transaction={transaction}
