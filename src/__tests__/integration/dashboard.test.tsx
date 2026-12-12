@@ -124,6 +124,7 @@ const dashboardData: DashboardData = {
   safeToSpend: 65000,
 
   budgetPacing: {
+    pacingAvailable: true,
     month: "2026-12",
     asOfDate: "2026-12-09",
     daysInMonth: 31,
