@@ -34,7 +34,6 @@ export function BudgetForm({ month, budget, onSuccess }: BudgetFormProps) {
   const [breakdowns, setBreakdowns] = useState<BudgetBreakdowns>(
     budget?.breakdowns ?? {},
   );
-  console.log("🚀 ~ BudgetForm ~ breakdowns:", breakdowns);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);

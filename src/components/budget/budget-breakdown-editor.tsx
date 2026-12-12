@@ -249,7 +249,7 @@ export function BudgetBreakdownEditor({
                     />
                   </div>
 
-                  <div>
+                  <div className="w-full">
                     <label
                       htmlFor={`budget-${value}-frequency`}
                       className="mb-1.5 block text-sm text-muted-foreground"
@@ -274,7 +274,7 @@ export function BudgetBreakdownEditor({
                       className="h-10 w-full rounded-md border bg-background px-3 text-sm"
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs col-span-full text-muted-foreground w-full">
                     Monthly amount = Cost per unit × Times per week × Weeks per
                     month.
                   </p>

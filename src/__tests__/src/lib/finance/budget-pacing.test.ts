@@ -49,7 +49,7 @@ describe("calculateBudgetPacing", () => {
     expect(result.daysInMonth).toBe(29);
   });
 
-  it("calculates expected spending based on elapsed days", () => {
+  it("does not calculate expected spending without a formula breakdown", () => {
     const result = calculateBudgetPacing({
       month: "2026-12",
       budget,
@@ -57,11 +57,16 @@ describe("calculateBudgetPacing", () => {
       asOfDate: "2026-12-15",
     });
 
-    const food = result.categories.find((item) => item.category === "food");
+    expect(result.pacingAvailable).toBe(false);
+    expect(result.totalExpected).toBeNull();
+    expect(result.totalVariance).toBeNull();
 
-    expect(food?.expected).toBeCloseTo(
-      Math.min(30000, (30000 / 4.33) * (15 / 7)),
-    );
+    for (const category of result.categories) {
+      expect(category.pacingAvailable).toBe(false);
+      expect(category.expected).toBeNull();
+      expect(category.variance).toBeNull();
+      expect(category.status).toBe("unavailable");
+    }
   });
 
   it("counts only expenses in the selected category and month up to the date", () => {
@@ -107,7 +112,7 @@ describe("calculateBudgetPacing", () => {
     expect(transport?.actual).toBe(7000);
   });
 
-  it("calculates remaining budget and daily allowance", () => {
+  it("calculates remaining budget without assuming a daily allowance", () => {
     const result = calculateBudgetPacing({
       month: "2026-12",
       budget,
@@ -118,10 +123,11 @@ describe("calculateBudgetPacing", () => {
     const food = result.categories.find((item) => item.category === "food");
 
     expect(food?.remaining).toBe(25000);
-    expect(food?.dailyAllowance).toBeCloseTo(25000 / 20);
+    expect(food?.dailyAllowance).toBeNull();
+    expect(food?.weeklyAllowance).toBeNull();
   });
 
-  it("identifies under-pace spending", () => {
+  it("does not identify under-pace spending without a formula breakdown", () => {
     const result = calculateBudgetPacing({
       month: "2026-12",
       budget,
@@ -129,21 +135,36 @@ describe("calculateBudgetPacing", () => {
       asOfDate: "2026-12-15",
     });
 
-    expect(result.categories[0].status).toBe("under_pace");
+    expect(result.categories[0].status).toBe("unavailable");
   });
 
-  it("identifies spending above the expected pace", () => {
+  it("identifies spending above expected pace when a formula breakdown exists", () => {
+    const budgetWithBreakdowns: Budget = {
+      ...budget,
+      breakdowns: {
+        food: {
+          method: "formula",
+          unitCost: 2500,
+          quantity: 4,
+          frequency: 3,
+        },
+      },
+    };
+
     const result = calculateBudgetPacing({
       month: "2026-12",
-      budget,
+      budget: budgetWithBreakdowns,
       transactions: [createTransaction({ amount: 20000 })],
       asOfDate: "2026-12-10",
     });
 
-    expect(result.categories[0].status).toBe("over_pace");
+    const food = result.categories.find((item) => item.category === "food");
+
+    expect(food?.pacingAvailable).toBe(true);
+    expect(food?.status).toBe("over_pace");
   });
 
-  it("identifies spending above the category budget", () => {
+  it("identifies spending above the category budget without a breakdown", () => {
     const result = calculateBudgetPacing({
       month: "2026-12",
       budget,
@@ -152,9 +173,11 @@ describe("calculateBudgetPacing", () => {
     });
 
     expect(result.categories[0].status).toBe("over_budget");
+    expect(result.categories[0].pacingAvailable).toBe(false);
+    expect(result.categories[0].expected).toBeNull();
   });
 
-  it("calculates total budget, spending, and remaining balance", () => {
+  it("calculates total budget, spending, and remaining balance without pacing", () => {
     const result = calculateBudgetPacing({
       month: "2026-12",
       budget,
@@ -171,9 +194,8 @@ describe("calculateBudgetPacing", () => {
     expect(result.totalBudget).toBe(101000);
     expect(result.totalActual).toBe(8000);
     expect(result.totalRemaining).toBe(93000);
-    expect(result.totalVariance).toBeCloseTo(
-      result.totalActual - result.totalExpected,
-    );
+    expect(result.totalExpected).toBeNull();
+    expect(result.totalVariance).toBeNull();
   });
 
   it("returns zero amounts when no budget exists", () => {
@@ -186,6 +208,8 @@ describe("calculateBudgetPacing", () => {
     expect(result.totalBudget).toBe(0);
     expect(result.totalActual).toBe(0);
     expect(result.totalRemaining).toBe(0);
+    expect(result.totalExpected).toBeNull();
+    expect(result.pacingAvailable).toBe(false);
     expect(result.categories).toHaveLength(5);
   });
 
@@ -207,7 +231,7 @@ describe("calculateBudgetPacing", () => {
     expect(result.remainingDays).toBe(0);
   });
 
-  it("returns zero daily allowance on the final day of the month", () => {
+  it("does not calculate a daily allowance on the final day without pacing", () => {
     const result = calculateBudgetPacing({
       month: "2026-12",
       budget,
@@ -216,7 +240,7 @@ describe("calculateBudgetPacing", () => {
     });
 
     expect(result.remainingDays).toBe(0);
-    expect(result.dailyAllowance).toBe(0);
+    expect(result.dailyAllowance).toBeNull();
   });
 
   it("rejects an invalid month", () => {
@@ -263,10 +287,12 @@ describe("calculateBudgetPacing", () => {
 
     const food = result.categories.find((item) => item.category === "food");
 
+    expect(food?.pacingAvailable).toBe(true);
     expect(food?.expected).toBeCloseTo((30000 / 3) * 2);
+    expect(food?.status).toBe("under_pace");
   });
 
-  it("uses the default frequency for fixed breakdowns", () => {
+  it("does not calculate pacing for fixed breakdowns", () => {
     const budgetWithBreakdowns: Budget = {
       ...budget,
       breakdowns: {
@@ -286,20 +312,77 @@ describe("calculateBudgetPacing", () => {
 
     const food = result.categories.find((item) => item.category === "food");
 
-    expect(food?.expected).toBeCloseTo((30000 / 4.33) * 2);
+    expect(food?.pacingAvailable).toBe(false);
+    expect(food?.expected).toBeNull();
+    expect(food?.variance).toBeNull();
+    expect(food?.status).toBe("unavailable");
   });
 
-  it("uses the default frequency for categories without saved breakdowns", () => {
+  it("does not calculate overall pacing when only one category has a formula breakdown", () => {
+    const budgetWithBreakdowns: Budget = {
+      ...budget,
+      breakdowns: {
+        food: {
+          method: "formula",
+          unitCost: 2500,
+          quantity: 4,
+          frequency: 3,
+        },
+      },
+    };
+
     const result = calculateBudgetPacing({
       month: "2026-12",
-      budget,
+      budget: budgetWithBreakdowns,
       transactions: [],
       asOfDate: "2026-12-14",
     });
 
     const food = result.categories.find((item) => item.category === "food");
+    const transport = result.categories.find(
+      (item) => item.category === "transport",
+    );
 
-    expect(food?.expected).toBeCloseTo((30000 / 4.33) * 2);
+    expect(food?.pacingAvailable).toBe(true);
+    expect(food?.expected).not.toBeNull();
+
+    expect(transport?.pacingAvailable).toBe(false);
+    expect(transport?.expected).toBeNull();
+
+    expect(result.pacingAvailable).toBe(false);
+    expect(result.totalExpected).toBeNull();
+    expect(result.totalVariance).toBeNull();
+  });
+
+  it("calculates overall pacing when every budgeted category has a formula breakdown", () => {
+    const formulaBreakdown = {
+      method: "formula" as const,
+      unitCost: 2500,
+      quantity: 4,
+      frequency: 3,
+    };
+
+    const budgetWithBreakdowns: Budget = {
+      ...budget,
+      breakdowns: {
+        food: formulaBreakdown,
+        transport: formulaBreakdown,
+        data: formulaBreakdown,
+        family: formulaBreakdown,
+        miscellaneous: formulaBreakdown,
+      },
+    };
+
+    const result = calculateBudgetPacing({
+      month: "2026-12",
+      budget: budgetWithBreakdowns,
+      transactions: [],
+      asOfDate: "2026-12-14",
+    });
+
+    expect(result.pacingAvailable).toBe(true);
+    expect(result.totalExpected).not.toBeNull();
+    expect(result.totalVariance).not.toBeNull();
   });
 
   it("rejects an invalid saved formula frequency", () => {

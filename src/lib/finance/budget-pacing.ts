@@ -1,5 +1,4 @@
 import type { Budget, Transaction } from "@/lib/db/types/finance";
-import { AVERAGE_WEEKS_PER_MONTH } from "./budget-breakdown";
 
 export type BudgetCategory =
   | "food"
@@ -9,6 +8,7 @@ export type BudgetCategory =
   | "miscellaneous";
 
 export type BudgetPacingStatus =
+  | "unavailable"
   | "under_pace"
   | "on_track"
   | "over_pace"
@@ -18,13 +18,15 @@ export interface BudgetCategoryPacing {
   category: BudgetCategory;
   budget: number;
   actual: number;
-  expected: number;
+  expected: number | null;
   remaining: number;
-  variance: number;
-  weeksPerMonth: number;
-  weeklyTarget: number;
-  dailyAllowance: number;
-  weeklyAllowance: number;
+  variance: number | null;
+  weeksPerMonth: number | null;
+  elapsedWeeks: number | null;
+  weeklyTarget: number | null;
+  dailyAllowance: number | null;
+  weeklyAllowance: number | null;
+  pacingAvailable: boolean;
   status: BudgetPacingStatus;
 }
 
@@ -38,11 +40,12 @@ export interface BudgetPacingResult {
   remainingWeeks: number;
   totalBudget: number;
   totalActual: number;
-  totalExpected: number;
+  totalExpected: number | null;
   totalRemaining: number;
-  totalVariance: number;
-  dailyAllowance: number;
-  weeklyAllowance: number;
+  totalVariance: number | null;
+  dailyAllowance: number | null;
+  weeklyAllowance: number | null;
+  pacingAvailable: boolean;
   categories: BudgetCategoryPacing[];
 }
 
@@ -76,10 +79,15 @@ function getElapsedDays(
 
 function getPacingStatus(
   actual: number,
-  expected: number,
+  expected: number | null,
   budget: number,
 ): BudgetPacingStatus {
+  // Exceeding the allocation is a factual budget issue,
+  // regardless of whether a spending pattern is configured.
   if (actual > budget) return "over_budget";
+
+  if (expected === null) return "unavailable";
+
   if (actual > expected) return "over_pace";
   if (actual < expected) return "under_pace";
 
@@ -89,18 +97,25 @@ function getPacingStatus(
 function getCategoryWeeksPerMonth(
   budget: Budget | undefined,
   category: BudgetCategory,
-): number {
+): number | null {
   const breakdown = budget?.breakdowns?.[category];
 
-  if (breakdown?.method === "formula" && breakdown.frequency !== undefined) {
-    if (!Number.isFinite(breakdown.frequency) || breakdown.frequency <= 0) {
-      throw new Error(`Invalid pacing frequency for ${category}.`);
-    }
-
-    return breakdown.frequency;
+  // A fixed allocation is a limit, not a spending schedule.
+  if (breakdown?.method !== "formula") {
+    return null;
   }
 
-  return AVERAGE_WEEKS_PER_MONTH;
+  const frequency = breakdown.frequency;
+
+  if (frequency === undefined) {
+    return null;
+  }
+
+  if (!Number.isFinite(frequency) || frequency <= 0) {
+    throw new Error(`Invalid pacing frequency for ${category}.`);
+  }
+
+  return frequency;
 }
 
 function sumCategoryExpenses(
@@ -194,14 +209,30 @@ export function calculateBudgetPacing({
     );
 
     const weeksPerMonth = getCategoryWeeksPerMonth(budget, category);
-    const weeklyTarget = categoryBudget / weeksPerMonth;
+    const pacingAvailable = weeksPerMonth !== null;
 
-    const expected = Math.min(categoryBudget, weeklyTarget * elapsedWeeks);
+    const categoryElapsedWeeks = pacingAvailable ? elapsedWeeks : null;
+
+    const weeklyTarget = pacingAvailable
+      ? categoryBudget / weeksPerMonth
+      : null;
+
+    const expected =
+      weeklyTarget === null || categoryElapsedWeeks === null
+        ? null
+        : Math.min(categoryBudget, weeklyTarget * categoryElapsedWeeks);
 
     const remaining = categoryBudget - actual;
 
     const weeklyAllowance =
-      remainingWeeks > 0 ? Math.max(remaining, 0) / remainingWeeks : 0;
+      pacingAvailable && remainingWeeks > 0
+        ? Math.max(remaining, 0) / remainingWeeks
+        : null;
+
+    const dailyAllowance =
+      pacingAvailable && remainingDays > 0
+        ? Math.max(remaining, 0) / remainingDays
+        : null;
 
     return {
       category,
@@ -209,12 +240,13 @@ export function calculateBudgetPacing({
       actual,
       expected,
       remaining,
-      variance: actual - expected,
+      variance: expected === null ? null : actual - expected,
       weeksPerMonth,
+      elapsedWeeks: categoryElapsedWeeks,
       weeklyTarget,
-      dailyAllowance:
-        remainingDays > 0 ? Math.max(remaining, 0) / remainingDays : 0,
+      dailyAllowance,
       weeklyAllowance,
+      pacingAvailable,
       status: getPacingStatus(actual, expected, categoryBudget),
     };
   });
@@ -229,15 +261,34 @@ export function calculateBudgetPacing({
     0,
   );
 
-  const totalExpected = categories.reduce(
-    (total, item) => total + item.expected,
-    0,
-  );
+  if (!Number.isFinite(totalBudget) || !Number.isFinite(totalActual)) {
+    throw new Error("Budget totals are too large.");
+  }
+
+  const budgetedCategories = categories.filter((item) => item.budget > 0);
+
+  // Overall pacing is only meaningful when every budgeted category
+  // has a formula-based spending pattern.
+  const pacingAvailable =
+    budgetedCategories.length > 0 &&
+    budgetedCategories.every((item) => item.pacingAvailable);
+
+  const totalExpected = pacingAvailable
+    ? categories.reduce((total, item) => total + (item.expected ?? 0), 0)
+    : null;
 
   const totalRemaining = totalBudget - totalActual;
 
-  const weeklyAllowance =
-    remainingWeeks > 0 ? Math.max(totalRemaining, 0) / remainingWeeks : 0;
+  const totalVariance =
+    totalExpected === null ? null : totalActual - totalExpected;
+
+  const weeklyAllowance = pacingAvailable
+    ? categories.reduce((total, item) => total + (item.weeklyAllowance ?? 0), 0)
+    : null;
+
+  const dailyAllowance = pacingAvailable
+    ? categories.reduce((total, item) => total + (item.dailyAllowance ?? 0), 0)
+    : null;
 
   return {
     month,
@@ -251,10 +302,10 @@ export function calculateBudgetPacing({
     totalActual,
     totalExpected,
     totalRemaining,
-    totalVariance: totalActual - totalExpected,
-    dailyAllowance:
-      remainingDays > 0 ? Math.max(totalRemaining, 0) / remainingDays : 0,
+    totalVariance,
+    dailyAllowance,
     weeklyAllowance,
+    pacingAvailable,
     categories,
   };
 }
