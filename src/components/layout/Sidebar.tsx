@@ -36,11 +36,11 @@ const navigation = [
     href: "/goals",
     icon: Target,
   },
-  {
-    label: "Commitments",
-    href: "/commitments",
-    icon: CalendarCheck,
-  },
+  // {
+  //   label: "Commitments",
+  //   href: "/commitments",
+  //   icon: CalendarCheck,
+  // },
   {
     label: "Settings",
     href: "/settings",
