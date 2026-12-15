@@ -2,7 +2,7 @@
 
 import { formatAmount, getErrorMessage } from "@/utils";
 import { AlertTriangle } from "lucide-react";
-import React, { useEffect, useId, useState } from "react";
+import React, { ReactNode, useEffect, useId, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import DynamicModal from ".";
 import Button from "../ui/Button";
@@ -25,7 +25,7 @@ type ConfirmationModalProps = {
   cancelLabel?: string;
   reasonLabel?: string;
   placeholder?: string;
-  modalDetails?: string;
+  modalDetails?: string | ReactNode;
   equal?: boolean;
   showTextarea?: boolean;
   initialReason?: string;

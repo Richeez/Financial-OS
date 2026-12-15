@@ -36,11 +36,11 @@ const navigation = [
     href: "/goals",
     icon: Target,
   },
-  // {
-  //   label: "Commitments",
-  //   href: "/commitments",
-  //   icon: CalendarCheck,
-  // },
+  {
+    label: "Commitments",
+    href: "/commitments",
+    icon: CalendarCheck,
+  },
   {
     label: "Settings",
     href: "/settings",
@@ -76,7 +76,7 @@ export function Sidebar() {
         </div>
 
         <nav className="flex-1 space-y-1 p-4">
-          {navigation.map((item) => {
+          {navigation?.map((item) => {
             const Icon = item.icon;
 
             const active =

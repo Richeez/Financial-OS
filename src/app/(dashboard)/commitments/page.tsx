@@ -15,6 +15,7 @@ import { CommitmentFilters } from "@/components/commitments/commitment-filters";
 import { CommitmentForm } from "@/components/commitments/commitment-form";
 import { CommitmentSummary } from "@/components/commitments/commitment-summary";
 import DynamicModal from "@/components/modals";
+import ConfirmationModal from "@/components/modals/ConfirmationModal";
 import { EmptyState } from "@/components/shared/empty-state";
 import Card from "@/components/ui/Card";
 import { useCommitmentSummary } from "@/hooks/use-commitment-summary";
@@ -30,9 +31,12 @@ import {
 } from "@/lib/finance/commitment-filters";
 import { formatAmount, getCurrentMonth } from "@/utils";
 
+type ActionType = "cancel" | "delete";
+
 export default function CommitmentsPage() {
   const [month] = useState(getCurrentMonth());
   const [actionId, setActionId] = useState<number | null>(null);
+  const [activeModal, setActiveModal] = useState<ActionType | null>(null);
   const [error, setError] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCommitment, setEditingCommitment] = useState<
@@ -47,6 +51,33 @@ export default function CommitmentsPage() {
     () => filterCommitments(commitments, filters),
     [commitments, filters],
   );
+
+  type ActionConfig = {
+    title: string;
+    modalDetails: React.ReactNode | string;
+    confirmLabel?: string;
+    placeholder?: string;
+    action?: (id: number) => void;
+  };
+
+  const actionConfig: Record<ActionType, ActionConfig> = {
+    cancel: {
+      title: "Cancel Commitment?",
+      modalDetails: "Are you sure you want to cancel this commitment?",
+      confirmLabel: "Cancel",
+    },
+
+    delete: {
+      title: "Delete Commitment?",
+      modalDetails: "Are you sure you want to delete this commitment?",
+      confirmLabel: "Delete",
+    },
+  };
+
+  const onActionClick = (modalType: ActionType, userInfo: any) => {
+    setActiveModal(modalType);
+    setActionId(userInfo);
+  };
 
   async function handleAction(
     id: number,
@@ -96,7 +127,8 @@ export default function CommitmentsPage() {
           </div>
 
           <button
-            className="mt-5 flex items-center cursor-pointer rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+            type="button"
+            className="my-5 whitespace-nowrap inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
             onClick={() => {
               setEditingCommitment(undefined);
               setIsFormOpen(true);
@@ -125,31 +157,16 @@ export default function CommitmentsPage() {
           }}
         />
       )}
-      {/* <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard
-          title="Outstanding"
-          amount={summary.totalOutstanding}
-          icon={<CircleDollarSign className="h-4 w-4" />}
-        />
-        <SummaryCard
-          title="Overdue"
-          amount={summary.totalOverdue}
-          icon={<Clock3 className="h-4 w-4" />}
-        />
-        <SummaryCard
-          title="Due this month"
-          amount={summary.totalDueThisMonth}
-          icon={<CalendarDays className="h-4 w-4" />}
-        />
-        <SummaryCard
-          title="Paid"
-          amount={summary.totalPaid}
-          icon={<CheckCircle2 className="h-4 w-4" />}
-        />
-      </div> */}
 
-      <Card>
-        <h2 className="font-semibold">All commitments</h2>
+      <Card className="!p-0">
+        <div className="border-b p-5">
+          <h2 className="font-semibold">All commitments</h2>
+
+          <p className="mt-1 text-sm text-muted-foreground">
+            {summary?.commitments?.length} commitment
+            {summary?.commitments?.length === 1 ? "" : "s"} found
+          </p>
+        </div>
 
         <div className="mt-8 bg-card p-5">
           {summary?.commitments?.length === 0 ? (
@@ -178,11 +195,11 @@ export default function CommitmentsPage() {
                   }
                   onCancel={() =>
                     commitment.id !== undefined &&
-                    handleAction(commitment.id, cancelCommitment)
+                    onActionClick("cancel", commitment.id)
                   }
                   onDelete={() =>
                     commitment.id !== undefined &&
-                    handleAction(commitment.id, deleteCommitment)
+                    onActionClick("delete", commitment.id)
                   }
                 />
               ))}
@@ -217,32 +234,29 @@ export default function CommitmentsPage() {
           />
         </div>
       </DynamicModal>
+
+      {activeModal && (
+        <ConfirmationModal
+          open={!!activeModal}
+          setOpen={(open) => setActiveModal(open ? activeModal : null)}
+          title={actionConfig[activeModal].title}
+          modalDetails={actionConfig[activeModal].modalDetails}
+          confirmLabel={actionConfig[activeModal].confirmLabel}
+          placeholder={actionConfig[activeModal].placeholder}
+          onConfirm={() => handleConfirm(activeModal)}
+        />
+      )}
     </div>
   );
-}
 
-function SummaryCard({
-  title,
-  amount,
-  icon,
-}: {
-  title: string;
-  amount: number;
-  icon: React.ReactNode;
-}) {
-  return (
-    <Card>
-      <div className="flex items-center justify-between p-5">
-        <div className="space-y-1">
-          <p className="text-sm text-muted-foreground">{title}</p>
-          <p className="text-xl font-semibold tabular-nums">
-            {formatAmount(amount).full}
-          </p>
-        </div>
-        <div className="rounded-lg bg-muted p-2">{icon}</div>
-      </div>
-    </Card>
-  );
+  function handleConfirm(type: ActionType) {
+    switch (type) {
+      case "cancel":
+        return handleAction(actionId as number, cancelCommitment);
+      case "delete":
+        return handleAction(actionId as number, deleteCommitment);
+    }
+  }
 }
 
 function CommitmentRow({
@@ -337,9 +351,6 @@ function CommitmentRow({
           </button>
         )}
       </div>
-      {/* <ConfirmationModal
-      
-      /> */}
     </div>
   );
 }

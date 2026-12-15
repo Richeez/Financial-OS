@@ -3,38 +3,66 @@
 import { createEncryptedBackup, restoreBackup } from "@/lib/finance/backup";
 import { useRef, useState } from "react";
 import ConfirmationModal from "../modals/ConfirmationModal";
+import { PasswordInput } from "../ui/PasswordInput";
 
 export function BackupRestore() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // ---------------------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------------------
 
   const [backupPassword, setBackupPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [restorePassword, setRestorePassword] = useState("");
 
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
+
   const [open, setOpen] = useState(false);
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  const isBusy = isBackingUp || isRestoring;
+
+  // ---------------------------------------------------------------------------
+  // Feedback helpers
+  // ---------------------------------------------------------------------------
+
+  function clearFeedback() {
+    setMessage("");
+    setError("");
+  }
+
+  function showError(err: unknown, fallback: string) {
+    setError(err instanceof Error ? err.message : fallback);
+    setMessage("");
+  }
+
+  // ---------------------------------------------------------------------------
+  // Create backup
+  // ---------------------------------------------------------------------------
+
   async function handleBackup() {
+    clearFeedback();
+
+    if (backupPassword.length < 12) {
+      setError("Use a backup password of at least 12 characters.");
+      return;
+    }
+
+    if (backupPassword !== confirmPassword) {
+      setError("Your backup passwords do not match.");
+      return;
+    }
+
     try {
-      setError("");
-      setMessage("");
-
-      if (backupPassword.length < 12) {
-        throw new Error("Use a backup password of at least 12 characters.");
-      }
-
-      if (backupPassword !== confirmPassword) {
-        throw new Error("Your backup passwords do not match.");
-      }
-
       setIsBackingUp(true);
 
-      const backup = await createEncryptedBackup(backupPassword);
+      const backup = await createEncryptedBackup(backupPassword, setMessage);
 
       const blob = new Blob([JSON.stringify(backup, null, 2)], {
         type: "application/json",
@@ -52,97 +80,88 @@ export function BackupRestore() {
       link.click();
       link.remove();
 
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
       setMessage("Your encrypted backup has been downloaded.");
+
       setBackupPassword("");
       setConfirmPassword("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create backup.");
+      showError(err, "Could not create backup.");
     } finally {
       setIsBackingUp(false);
     }
   }
 
-  // async function handleRestore(event: React.ChangeEvent<HTMLInputElement>) {
-  //   const file = event.target.files?.[0];
+  // ---------------------------------------------------------------------------
+  // Select backup file
+  // ---------------------------------------------------------------------------
 
-  //   if (!file) return;
-  //   setOpen(true);
-
-  //   setError("");
-  //   setMessage("");
-
-  //   if (!file.name.toLowerCase().endsWith(".json")) {
-  //     setError("Please select a valid JSON backup file.");
-  //     return;
-  //   }
-  //   if (!confirmed) return;
-  //   try {
-  //     setIsRestoring(true);
-
-  //     const content = await file.text();
-  //     const backup: unknown = JSON.parse(content);
-
-  //     if (error) {
-  //       throw new Error(error);
-  //     }
-
-  //     await restoreBackup(backup, restorePassword || undefined);
-
-  //     setMessage("Your financial data has been restored successfully.");
-  //     setRestorePassword("");
-  //   } catch (err) {
-  //     setError(
-  //       err instanceof Error ? err.message : "Could not restore the backup.",
-  //     );
-  //     throw err;
-  //   } finally {
-  //     setIsRestoring(false);
-  //     event.target.value = "";
-  //   }
-  // }
-
-  async function handleRestore(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
 
+    // Reset immediately so the same file can be selected again.
+    event.target.value = "";
+
     if (!file) return;
+
+    clearFeedback();
+
+    if (!file.name.toLowerCase().endsWith(".json")) {
+      setSelectedFile(null);
+      setError("Please select a valid JSON backup file.");
+      return;
+    }
+
+    setSelectedFile(file);
     setOpen(true);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Restore backup
+  // ---------------------------------------------------------------------------
+
+  async function handleRestore() {
+    if (!selectedFile || isBusy) return;
+
+    clearFeedback();
 
     try {
-      setError("");
-      setMessage("");
+      setOpen(false);
+      setIsRestoring(true);
+      setMessage("Reading your backup file...");
 
-      if (!file.name.toLowerCase().endsWith(".json")) {
-        throw new Error("Please select a valid JSON backup file.");
+      const content = await selectedFile.text();
+
+      let backup: unknown;
+
+      try {
+        backup = JSON.parse(content);
+      } catch {
+        throw new Error("The selected backup file contains invalid JSON.");
       }
 
-      // const confirmed = window.confirm(
-      //   "Restoring this backup will replace all existing transactions, budgets, goals and settings on this device. Continue?",
-      // );
+      // Give React/browser an opportunity to paint the progress message.
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
 
-      if (!confirmed) return;
-
-      setIsRestoring(true);
-
-      const content = await file.text();
-      const backup: unknown = JSON.parse(content);
-
-      await restoreBackup(backup, restorePassword || undefined);
+      await restoreBackup(backup, restorePassword || undefined, setMessage);
 
       setMessage("Your financial data has been restored successfully.");
+
       setRestorePassword("");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not restore the backup.",
-      );
+      showError(err, "Could not restore the backup.");
     } finally {
       setIsRestoring(false);
-      event.target.value = "";
+      setSelectedFile(null);
     }
   }
 
-  const isBusy = isBackingUp || isRestoring;
+  // ---------------------------------------------------------------------------
+  // Render
+  // ---------------------------------------------------------------------------
 
   return (
     <section className="rounded-2xl border bg-card p-5">
@@ -154,6 +173,7 @@ export function BackupRestore() {
       </div>
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        {/* Create backup */}
         <div className="rounded-xl border p-4">
           <h3 className="font-medium">Create encrypted backup</h3>
 
@@ -163,31 +183,27 @@ export function BackupRestore() {
           </p>
 
           <div className="mt-4 space-y-3">
-            <input
-              type="password"
-              autoComplete="new-password"
+            <PasswordInput
               value={backupPassword}
-              onChange={(event) => setBackupPassword(event.target.value)}
+              onChange={setBackupPassword}
               placeholder="Backup password"
+              autoComplete="new-password"
               disabled={isBusy}
-              className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
 
-            <input
-              type="password"
-              autoComplete="new-password"
+            <PasswordInput
               value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
+              onChange={setConfirmPassword}
               placeholder="Confirm backup password"
+              autoComplete="new-password"
               disabled={isBusy}
-              className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
 
             <button
               type="button"
               onClick={handleBackup}
               disabled={isBusy}
-              className="w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full cursor-pointer rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isBackingUp ? "Encrypting backup..." : "Download backup"}
             </button>
@@ -199,6 +215,7 @@ export function BackupRestore() {
           </p>
         </div>
 
+        {/* Restore backup */}
         <div className="rounded-xl border p-4">
           <h3 className="font-medium">Restore backup</h3>
 
@@ -208,21 +225,19 @@ export function BackupRestore() {
           </p>
 
           <div className="mt-4 space-y-3">
-            <input
-              type="password"
-              autoComplete="current-password"
+            <PasswordInput
               value={restorePassword}
-              onChange={(event) => setRestorePassword(event.target.value)}
+              onChange={setRestorePassword}
               placeholder="Backup password (if encrypted)"
+              autoComplete="current-password"
               disabled={isBusy}
-              className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
             />
 
             <input
               ref={fileInputRef}
               type="file"
               accept=".json,application/json"
-              onChange={handleRestore}
+              onChange={handleFileChange}
               disabled={isBusy}
               className="hidden"
               aria-label="Select financial backup file"
@@ -232,10 +247,16 @@ export function BackupRestore() {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isBusy}
-              className="w-full rounded-lg border border-input px-4 py-2.5 text-sm font-semibold transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-lg border border-input px-4 py-2.5 text-sm font-semibold transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               {isRestoring ? "Restoring backup..." : "Choose backup file"}
             </button>
+
+            {selectedFile && open && (
+              <p className="text-xs text-muted-foreground">
+                Selected: {selectedFile.name}
+              </p>
+            )}
           </div>
 
           <p className="mt-3 text-xs text-muted-foreground">
@@ -244,9 +265,11 @@ export function BackupRestore() {
         </div>
       </div>
 
+      {/* Feedback */}
       {message && (
         <p
           role="status"
+          aria-live="polite"
           className="mt-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700"
         >
           {message}
@@ -267,13 +290,14 @@ export function BackupRestore() {
         downloaded file and its password somewhere secure.
       </p>
 
+      {/* Restore confirmation */}
       <ConfirmationModal
         open={open}
         setOpen={setOpen}
         title="Restore Backup?"
         modalDetails="Restoring this backup will replace all existing transactions, budgets, goals and settings on this device."
         confirmLabel="Continue"
-        onConfirm={() => setConfirmed(true)}
+        onConfirm={() => void handleRestore()}
       />
     </section>
   );

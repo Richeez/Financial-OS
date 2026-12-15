@@ -32,15 +32,8 @@ export function CommitmentFilters({
   onChange,
 }: CommitmentFiltersProps) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_1fr_1fr_auto]">
-      <div>
-        <label
-          htmlFor="commitment-search"
-          className="mb-1.5 block text-sm font-medium"
-        >
-          Search
-        </label>
-
+    <div className="rounded-2xl border bg-card p-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(220px,1fr)_1fr_1fr_auto]">
         <input
           id="commitment-search"
           type="search"
@@ -49,17 +42,8 @@ export function CommitmentFilters({
           onChange={(event) =>
             onChange({ ...filters, search: event.target.value })
           }
-          className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+          className="rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         />
-      </div>
-
-      <div>
-        <label
-          htmlFor="commitment-status"
-          className="mb-1.5 block text-sm font-medium"
-        >
-          Status
-        </label>
 
         <select
           id="commitment-status"
@@ -70,7 +54,7 @@ export function CommitmentFilters({
               status: event.target.value as CommitmentStatus | "all",
             })
           }
-          className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+          className="rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           {statuses.map((status) => (
             <option key={status.value} value={status.value}>
@@ -78,15 +62,6 @@ export function CommitmentFilters({
             </option>
           ))}
         </select>
-      </div>
-
-      <div>
-        <label
-          htmlFor="commitment-category"
-          className="mb-1.5 block text-sm font-medium"
-        >
-          Category
-        </label>
 
         <select
           id="commitment-category"
@@ -97,7 +72,7 @@ export function CommitmentFilters({
               category: event.target.value as CommitmentCategory | "all",
             })
           }
-          className="h-10 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+          className="rounded-lg border border-input bg-background px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
         >
           {categories.map((category) => (
             <option key={category.value} value={category.value}>
@@ -105,15 +80,17 @@ export function CommitmentFilters({
             </option>
           ))}
         </select>
-      </div>
 
-      <button
-        type="button"
-        onClick={() => onChange({ status: "all", category: "all", search: "" })}
-        className="h-10 self-end rounded-md border px-4 text-sm font-medium hover:bg-muted"
-      >
-        Reset
-      </button>
+        <button
+          type="button"
+          onClick={() =>
+            onChange({ status: "all", category: "all", search: "" })
+          }
+          className="h-10 self-end rounded-md border px-4 text-sm cursor-pointer font-medium hover:bg-muted"
+        >
+          Reset
+        </button>
+      </div>
     </div>
   );
 }

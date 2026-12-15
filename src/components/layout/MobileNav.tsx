@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  CalendarCheck,
   CreditCard,
   LayoutDashboard,
   MoreHorizontal,
@@ -41,7 +42,7 @@ export function MobileNav() {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur md:hidden">
       <div className="grid grid-cols-5">
-        {navigation.map((item) => {
+        {navigation?.map((item) => {
           const Icon = item.icon;
 
           const active =
@@ -73,6 +74,18 @@ export function MobileNav() {
           content={
             <>
               <div className="grid gap-2">
+                <Link
+                  href="/commitments"
+                  className="flex items-center gap-3 rounded-lg p-3 hover:bg-muted"
+                >
+                  <CalendarCheck className="h-5 w-5" />
+                  <div>
+                    <p className="font-medium">Commitments</p>
+                    {/* <p className="text-xs text-muted-foreground">
+                      Manage your financial configuration
+                    </p> */}
+                  </div>
+                </Link>
                 <Link
                   href="/settings"
                   className="flex items-center gap-3 rounded-lg p-3 hover:bg-muted"
